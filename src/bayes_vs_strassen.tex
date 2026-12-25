@@ -1,0 +1,972 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em \tolerance=2000
+
+\newtheoremstyle{plainnb}{8pt}{8pt}{\itshape}{}{\scshape}{.}{0.5em}{}
+\newtheoremstyle{defnb}{8pt}{8pt}{\normalfont}{}{\scshape}{.}{0.5em}{}
+\theoremstyle{plainnb}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{defnb}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\softw}{\operatorname{soft}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\ERH}{\mathrm{ERH}}
+\newcommand{\RH}{\mathrm{RH}}
+
+\newcommand{\opH}{\mathsf H}
+\graphicspath{{fig/}}
+\title{Bayesian versus Strassen and the Riemann Hypothesis}
+\author{Nicholas G. Polson\thanks{Booth School of Business, University of Chicago, \texttt{ngp@chicagobooth.edu}} \and Vadim Sokolov\thanks{Department of Systems Engineering and Operations Research, George Mason University}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+OpenAI's preprint, released on 12 December 2026 in an edition dated 11 December, has a Lean formalisation and has not been refereed; it proves the extended Riemann hypothesis for Dedekind zeta functions through Strassen's asymptotic spectrum of tensors. The Riemann hypothesis and the generalised Riemann hypothesis for Dirichlet $L$ functions have a proof by Alp\"oge and Claude, formally verified in Lean 4 and not refereed. We summarise the proof and read it through probability. Its direct sum rule is a Gibbs variational principle with the width of the placement as temperature, and its spectral point $\exp(H/W)$ is a partition function. Its pressure is a supremum of affine functions, and the step that bounds the exponent per copy is an envelope identity of convex analysis together with the manuscript's activation inequality. The excess a zero would produce, of relative size $m^{-1+\xi}$ with $m \asymp X^{1/2-\delta}$, is a moderate deviation in Cram\'er's model, where we prove that the criterion's excess condition holds by fluctuations alone, almost surely for arbitrarily large $X$, for $m = X^{a}$ with $0 < a < 1$, exactly when $a \ge 1/2$, for any fixed $\xi$ with $0 < \xi < 1/100$: the margin $\delta > 0$ cannot be removed while $\xi$ stays positive. On three points we write down a spectral point with the Euclidean prices; on four or more pairwise distinct points, no quantum or support functional has them. The preprint does not supply the input of our de Finetti and Thorin programme, and supplies our inequality $(E)$ only through its main theorem. The margin $\delta/1000$ can be raised to $\delta/15$. As written the argument is far from effective: with $q = 1009$, $d = |G| = 1$ and $\delta$ close to $10^{-3}$, a heuristic comparison needs $\log_{10} X$ above about $8.7 \times 10^{6}$, or $1.0 \times 10^{5}$ with the margin $\delta/15$. % NUM:Q-1 Q-2 Q-4 Q-5 C-1
+\end{abstract}
+
+\noindent\textit{Keywords.} Riemann hypothesis; Dedekind zeta function; Stepanov's method; asymptotic spectrum of tensors; quantum functionals; Gibbs variational principle; maximum entropy; convex duality; moderate deviations; method of types; generalised gamma convolution; Thorin measure; de Finetti.
+
+\noindent\textit{MSC 2020.} 11M26, 11R42, 15A69, 60F10, 62B10, 94A17, 60G09.
+
+\section{Introduction}
+
+Since 12 December 2026 the Riemann hypothesis has had two proofs of very different character that concern us here, and the second is the subject of this paper. The Riemann hypothesis and the generalised Riemann hypothesis for Dirichlet $L$ functions have a proof by Alp\"oge and Claude, formally verified in Lean 4 and not refereed \cite{Alp26}; it runs through a chain of theta lifts, and we have written about it in our proof paper \cite{PSshort} and in the three volumes of \emph{Computing the Riemann Hypothesis} \cite{PSbook}. OpenAI's preprint \cite{OAI}, released on 12 December 2026 in an edition dated 11 December, has a Lean formalisation and has not been refereed. It proves the extended Riemann hypothesis for the Dedekind zeta function of every number field, and with it the critical line for finite order Hecke $L$ functions and for the zeros and poles of Artin $L$ functions in the open strip (Theorem 1.1 and Corollary 1.2 there); it says that its argument does not exclude poles on the critical line. Its model is Stepanov's method for counting points on curves over finite fields, in Bombieri's simplification, and its central device is a functional on tensors drawn from Strassen's asymptotic spectrum \cite{Str88}. The manuscript makes no claims of priority, ``insofar as this notion is applicable'', says that the work was conducted without knowledge of the proofs referred to in Alp\"oge's announcement, and describes its argument as very different from Alp\"oge's even when specialised to $\Q$; it also records proofs of the extended hypothesis over totally real and CM fields announced by other parties \cite[\S 1.1]{OAI}.
+
+The paper has two purposes. One is to understand the proof, which is long, and to say in our own words what its parts do; Section~\ref{sec:summary} is that summary, taken from the manuscript rather than from the commentary around it, and Section~\ref{sec:proof} is the proof in four steps. The other is a reading. The manuscript speaks of pressure, momentum and width; its direct sum rule is a log sum exp; its central scale is $m \asymp X^{1/2-\delta}$ with $m^{2+50\xi} = o(X)$. To a probabilist this is the vocabulary of statistical mechanics and of large deviations, and the question is how much of the proof is a large deviation argument, how much a moderate deviation argument, and whether saying so sharpens anything. Our answer is that the direct sum rule is exactly a Gibbs variational principle, that the pressure is a matter of convex duality and not of a large deviation principle, and that the moderate deviation in the proof is the excess a zero would produce, not the multiplicity. Sections~\ref{sec:free} to \ref{sec:explicit} are the reading, and Section~\ref{sec:dual} sets out the dualities the proof instantiates; Section~\ref{sec:md} also proves that in Cram\'er's model the margin $\delta > 0$ cannot be removed while $\xi$ stays positive, and Section~\ref{sec:explicit} answers, on three points, the question whether the geometric functional has a maximum entropy form, and shows why on four or more points the answer cannot be of the known kind. Sections~\ref{sec:window} and \ref{sec:ours} relate the proof to our own programme, which approaches the Riemann hypothesis through de Finetti's theorem and Thorin's generalised gamma convolutions \cite{PSdeF, PSbook}, and answer the question we have been asked most often since the release: does it improve our method, and does it supply our input? It does neither, and we say what it does instead. Section~\ref{sec:improve} asks whether the tensor proof itself can be improved, computes a heuristic lower bound for the size of $X$ at which it can begin to operate, and discusses its constants with their status, and Section~\ref{sec:open} collects open problems. The numbers in Section~\ref{sec:examples} are stated with their formulas, and our code for them is described at the end of the paper. % NUM:A-9
+
+\subsection*{Contributions}
+
+Separating what is proved from what is read:
+\begin{enumerate}
+\item A summary of the OpenAI proof from the manuscript (Section~\ref{sec:summary}), organised around the two bounds for the excess per output, with a statement of what the proof does and does not cover.
+\item Proposition~\ref{prop:gibbs}, a theorem: the direct sum rule of the geometric tensor functional is the Gibbs variational principle, with the width of the placement as temperature, and the folding bound is the statement that entropy is at most $\log M$. Proposition~\ref{prop:spec}: the manuscript's spectral point $\exp(H/W(S))$, checked against its axioms; under two stated hypotheses the log sum exp form of the direct sum rule is forced.
+\item Proposition~\ref{prop:pressure}: the pressure of the manuscript is a supremum of affine functions of the score, with slopes the exponents per copy, and up to $o(1)$ per copy a scaled log Laplace transform; its derivative at a point of differentiability is the exponent per copy of the nearly optimal sectors, and its Legendre transform recovers the closed concave envelope of the value profile. This is convex analysis, not the theorem of G\"artner and Ellis. The binomial step of the upper bound is a deterministic first moment bound.
+\item Proposition~\ref{prop:md}: Theorem 3.1 of the manuscript with the scales named; the multiplicity lies below the fluctuation scale, and the excess a zero produces is a moderate deviation in Cram\'er's model. Proposition~\ref{prop:converse}: an explicit form, by partial summation against the effective Chebotarev theorem, of the converse direction of Theorem 3.1 for windows made of boundedly many intervals; the manuscript proves that direction for every measurable window by averaging over dilations. Proposition~\ref{prop:cramer}: in Cram\'er's model the excess condition of Theorem 3.1 is met by fluctuations alone, almost surely for arbitrarily large $X$, for $m = X^{a}$ with $0 < a < 1$, exactly when $a \ge 1/2$, for any fixed $\xi$ with $0 < \xi < 1/100$, so that the margin $\delta > 0$ cannot be removed while $\xi$ stays positive; the full proof is in Appendix~\ref{app:cramer}. % NUM:C-1
+\item Section~\ref{sec:bayes}: the known explicit spectral points as min max entropy functionals, with Jaynes's principle as an analogy; the method of types as the source of their entropies; the de Finetti parallel as a structural one; the two probabilistic steps inside the proof, with what each is and is not.
+\item Section~\ref{sec:explicit}: Theorem~\ref{thm:three}, an explicit spectral point with the Euclidean prices on three points of the plane, which on free tensors is a maximum of marginal entropies weighted by the Gromov products; Proposition~\ref{prop:four}, that on four or more pairwise distinct points no quantum or support functional, nor any grouping or pointwise limit of them, has these prices; and Open Problem~\ref{prob:cut}, a cut entropy functional, with the properties of it that hold.
+\item Proposition~\ref{prop:window}: a pure Gaussian window on the logarithmic scale singles out the zero that maximises an explicit rate, with an exact amplitude and phase; no zero moves. In the variable $p$ this simplified window, with the factor $1/p$ of $d_p$, is a multiple of a lognormal density, a generalised gamma convolution by Thorin's theorem; the weight $W_0$ that the manuscript uses has bounded support and is not one.
+\item Section~\ref{sec:ours}: the relation to our programme. Our proof \cite{PSshort} deduces the Riemann hypothesis from one cited input, the existence statement $(\mathrm D_{1/2})$, through the inequality $(E)$, a bound from above for Ces\`aro means of a twisted remainder $R_d$. The preprint does not supply the input, and supplies $(E)$ only through its main theorem, which already contains the Riemann hypothesis: it contains no admissible data and no theta lifts, and an upper bound for its window counts bounds $R_d$ from below (Proposition~\ref{prop:sign}); as a source of input it is redundant.
+\item Section~\ref{sec:proof}: the proof of the extended Riemann hypothesis in four steps in the language of this paper, with the three steps that rest on results of the manuscript marked as such.
+\item Sections~\ref{sec:improve} and \ref{sec:examples}: the margin, effectivity and worked examples. The binding constraint on the margin $\xi$ of the written argument is $(2+60\xi)(1/2-\delta) < 1$, from the archimedean expense of \cite[Lemma 12.1]{OAI}; with $\xi = c\delta$ it holds for every $\delta$ in $(0, 10^{-3})$ exactly when $c \le 1/15$, and no step uses the value $\delta/1000$, so the margin can be raised to $\delta/15$ by changing one constant, while $\delta/10$ is excluded. No threshold of the argument is explicit. With $q = 1009$, the least prime allowed by the working hypothesis $q \ge 1000$ of the proof of \cite[Theorem 20.1]{OAI} (a larger $q$ only raises the heuristic threshold), $d = 1$ and $\delta$ close to $10^{-3}$, the heuristic comparison $m^{\xi} > A (\log q)/d$ first holds at $\log_{10} X \approx 8.70 \times 10^{6}$ for $\xi = \delta/1000$ and at $\log_{10} X \approx 1.01 \times 10^{5}$ for $\xi = \delta/15$; these are lower bounds for a heuristic threshold, not the threshold. % NUM:Q-1 Q-2 Q-4 Q-5
+\item Section~\ref{sec:dual}: the relation to generalised gamma convolutions and the other dualities the proof instantiates, each with its status.
+\end{enumerate}
+
+A word about standing. The manuscript is a preprint that has not been refereed. Its Lean development states five theorems as challenges for the checking tool Comparator, which accepted them in the runs reported by the commentary \cite{Eto} and by two outside checks \cite{Sutherland26erh, Rubinstein26erh}. The commentary, by a single author and labelled as primarily generated by AI, reports that the Lean versions weaken both quantitative bounds (the upper bound to bounded, the lower bound to unbounded, which is what the contradiction needs), that the product formula enters the formal proof in a finite and integral form, which the author reads as strong enough for its use in the proof, and that the author did not verify that the Lean proof follows the paper step by step. We write as though the theorem holds and flag where that matters.
+
+\section{The Proof, Summarised}\label{sec:summary}
+
+\subsection{Stepanov over the integers}
+
+Stepanov bounds the number $N$ of rational points on a curve over $\F_Q$ by constructing a nonzero rational function $f$ vanishing to order at least $r$ at each of them; if the poles of $f$ have total degree $D$, then $rN \le D$. Bombieri's simplification \cite{Bom} builds $f$ from two multiplication maps on a tensor product of Riemann and Roch spaces that agree after evaluation at rational points, one injective and one with a kernel, and makes $f$ an $r$th power with $r = \sqrt Q$, using that raising to the $r$th power is additive when $r$ is a power of the characteristic. For a smooth projective geometrically integral curve of genus $g$ over $\F_Q$ with $Q = r^2$, $r$ a power of the characteristic and $r > (g+1)^2$, the outcome is $\#C(\F_Q) \le Q + (2g+1)\sqrt Q$ \cite[(2.2)]{OAI}. % NUM:Q-6
+
+The manuscript sets up the analogue for $\Z$ in its opening pages. For distinct integers $y_0, \dots, y_M$ in $[0, H]$, the Vandermonde determinant $n = \prod_{i<j}(y_j - y_i)$ is nonzero; at a prime $p$, replacing the column $Y^j$ by $Y^s(Y^p - Y)^k$ with $j = kp + s$ is a unitriangular change of basis, and Fermat's congruence then shows $p^k$ divides the column. Bounding $|n| \le H^{D_M}$ with $D_M = \binom{M+1}{2}$ and dividing,
+\begin{equation}\label{eq:mertens}
+\sum_{p \le M} \Bigl( \frac{1}{D_M} \sum_{j=1}^{M} \Bigl\lfloor \frac{j}{p} \Bigr\rfloor \Bigr) \log p \;\le\; \frac{\log|n|}{D_M} \;\le\; \log H .
+\end{equation}
+The coefficient of $\log p$ lies in $(1/p - 2/(M+1),\, 1/p]$, so with $H = M$ and Chebyshev's bound $\theta(M) = O(M)$ for the rounding error, \eqref{eq:mertens} gives Mertens's bound $\sum_{p \le M} (\log p)/p \le \log M + O(1)$ \cite[\S 1.2.2, \S 2.1]{OAI}. Every prime is counted with weight about $1/p$, a statement at the scale of the law of large numbers. The whole difficulty of the proof is to count the primes in a window with multiplicity $m$ while holding the right hand side at $m \log q$.
+
+\subsection{Where the zero enters}
+
+Fix a large prime $q$. By the prime number theorem $\sum_{x < p \le qx} (\log p)/p = \log q + o(1)$, the main term being the logarithmic length of the interval. If the hypothesis fails, the functional equation gives a zero with real part in $(1/2, 1)$. Smoothing the explicit formula on the logarithmic scale with a Gaussian of variance proportional to $\log X$, convolved with an interval, damps zeros of large height and singles out one zero; for $\zeta$, which has no real zero in the strip, it comes with its conjugate and the contribution of the pair oscillates in $\log s$, while for general $K$ a real zero is handled by the choice of Frobenius class. Keeping the dilations $s$ at which the contribution of the pair is positive and at least half its amplitude gives a band $\mathcal B$ of dilations (called $H$ in \cite{OAI}; Lemma 3.5 there). The smoothed weight is then converted into a union of intervals by randomised rounding \cite[\S 3.4]{OAI}: on a mesh of spacing of order $m^{-8}$ with randomly displaced cuts, one translate of each cell by a multiple of $\log q$ is chosen with probability given by the weight at the translated midpoint, and the cells are trimmed by $m^{-12}$ at each end. This yields a set $E$ of logarithmic measure $\log q$ up to $m^{-3}$ on which the weighted prime count % NUM:A-4
+\[
+S(X, s; E) = \sum_{sp/X \in E} d_p \log p , \qquad d_p = \frac{p-1}{p^2} ,
+\]
+exceeds $\log q$ by at least $m^{-1+\xi}$ for every dilation $s$ in $\mathcal B$, a union of about $\log m$ intervals, each of logarithmic length of order one. Here $m$ is a power of $q$ of order $X^{1/2-\delta}$, with $0 < \delta < 10^{-3}$, and $\xi = \delta/1000$. This is Lemma 3.3 of \cite{OAI}, stated there for general $K$ with main term $(\log q)/d$. Theorem 3.1 of \cite{OAI} turns it into a criterion: fix $b > 0$; then $\zeta_K$ has a zero off the critical line if and only if, for some $0 < \delta < 10^{-3}$, some Frobenius class $C$ and some $\ell > 0$, there are, along a sequence $X \to \infty$ and with $m \asymp X^{1/2-\delta}$, $\xi = \delta/1000$, a measurable set $E$ with $|E|_{\log} \le b$ and an interval $I$ with $|I|_{\log} = \ell$, both in $[m^{-\xi}, m^{\xi}]$, with $\inf_{s \in I} S_C(X,s;E) \ge b/d + m^{-1+\xi}$; and under the hypothesis $\inf_{s \in I} S_C(X,s;E) \le |E|_{\log} \bigl(1/d + O_{K,\ell}(X^{-1/2} m^{\xi})\bigr)$. % NUM:A-5
+
+At multiplicity $m$ the excess becomes $m S(X,s;E) \ge m \log q + m^{\xi}$, which tends to infinity. Choosing integers in $[0, q^{m+A})$ with $A = \lfloor \sqrt{\log m} \rfloor$ extra digits, the height bound is $(m + A)\log q$, and % NUM:B-25
+\[
+(m+A) \log q \;<\; m \log q + m^{\xi} \;\le\; m S(X,s;E)
+\]
+for large $m$ \cite[\S 2.3]{OAI}. This is the comparison a tensor must realise. The rest of the proof constructs a tensor for which it leads to a contradiction, through two bounds for one quantity (Theorems 5.5 and 5.6 of \cite{OAI}).
+
+\subsection{From determinants to placed tensors}
+
+Why not a determinant? Nonvanishing of Bombieri's $f$ has as its integer analogue an increase of rank. With $y$ running over $[0, q^{m+A})$, the rows $(1, y, \dots, y^{q^{m+A}-1})$ have rank $q^{m+A}$; replacing $y$ by its residue modulo $q^m$ leaves $q^m$ distinct rows, so distinguishing the exact values gains $A \log q$ in the logarithm of the rank \cite[\S 2.4]{OAI}. Multiplicity at $p$ comes from $z^p \equiv z \pmod p$ for the primes counted; a high power comes from the Frobenius at the auxiliary prime $q$, since $b^m \equiv b \pmod q$ for a digit $b$ when $m$ is a power of $q$. Writing $y = w + z$ with $z = (qb)^m$, one wants $w$ to reveal only the residue $c = (v-b) \bmod q$ while $y$ still distinguishes all $q$ values of the digit $v$. If $w$ and $z$ are both available to one linear map, that map can append their sum and the rank does not rise. The manuscript's solution is to assign each tensor index to a point of the plane and to allow only one linear map per point, so that two summands held at different points cannot be combined. This is arithmetic tensor geometry \cite{ATG, Geom}: a tensor restriction is a tensor product of local maps, and a geometric tensor functional $H$ measures what a copy of a label contributes as a function of where it is placed.
+
+\subsection{The functional and the product formula}
+
+$H$ is defined axiomatically \cite[\S 4.2]{OAI}. It is real on nonzero placed tensors, additive on tensor products, cannot increase under local maps, scales linearly with the placement, is jointly convex in the positions of the legs, and obeys a direct sum rule we return to in Section~\ref{sec:free}. For the $r \times r$ identity with its indices a distance $\ell$ apart it equals $\ell \log r$, and for a label with $q$ values copied to a finite set of points it equals $\log q$ times half the perimeter of their convex hull. An example the manuscript gives from matrix multiplication \cite[\S 2.4]{OAI}: with inputs and output at the vertices of a unit equilateral triangle, $H$ takes the value $3 \log s$ on the $s \times s$ multiplication tensor and $\tfrac32 \log R$ on coordinatewise multiplication of $R$ tuples, giving $R \ge s^2$; the lower bound $9/4$ for the exponent of matrix multiplication, in a preprint of 24 November 2026 \cite{MM}, uses the same spectrum on more general metric spaces. % NUM:A-6
+
+At a finite place $v$ a tensor functional $P$ also detects divisibility: $P(cT) = P(T) + \lambda \log|c|_v$. The matrix $\bigl(\begin{smallmatrix}1&1\\1&1+p\end{smallmatrix}\bigr)$, with its legs one unit apart and $\lambda = 1$, has $H = \log 2$ but, after integral row and column operations, equals $\mathrm{diag}(1,p)$ and so has $P = \log(1 + p^{-1})$; the gap $H - P > 0$ detects a congruence between rows that no common divisor of the entries would reveal \cite[\S 2.5]{OAI}. The adelic comparison, Theorem 4.2 of \cite{OAI}, gives one $H$ over $\overline{\Q}$ and functionals $P$ at every finite place of every number field such that, for every nonzero tensor $T$ with integral entries, % NUM:A-7
+\begin{equation}\label{eq:product}
+0 \;\le\; \sum_{v \nmid \infty} n_v \bigl( H(T) - B_v(T) \bigr) \;\le\; \lambda \sum_{v \mid \infty} n_v \log F_v(T) ,
+\end{equation}
+where $B_v$ is the supremum of the admissible $P$ at $v$ and $F_v$ is the maximum norm of the coefficient array at finite places and its Euclidean norm at infinite places. For a nonzero integer in place of $T$ this is $\sum_p v_p(n) \log p = \log|n|$, the product formula, and \eqref{eq:product} is its extension to integral tensors, with every finite term nonnegative. The uniform $H$ is obtained by compactness from the functionals $H_E$ that \cite[Theorem A.1]{ACH} supplies over totally imaginary fields $E$, restricted to subfields \cite[proof of Theorem 4.2]{OAI}.
+
+\subsection{The two bounds}
+
+The proof bounds one quantity from both sides. Enlarge the tensor $T$ to $T^+$ by appending residues modulo $q$ of certain auxiliary signals and the exact values of $n$ output signals $y$ with $\log|y| \le m\log q + o(\log m)$ (for $K = \Q$; in general $m(\log q)/d + o(\log m)$). Let $J$ be a geometric tensor functional over $\F_q$ with $J \le H$ on integral tensors, and let $B_{\mathrm{low}}$ be the allowance for the residue copies. The excess per output is
+\begin{equation}\label{eq:excess}
+e(T) \;=\; \frac{J(T^+) - H(T) - B_{\mathrm{low}}}{n} .
+\end{equation}
+\begin{itemize}
+\item Upper bound, from the primes (Theorem 5.5 of \cite{OAI}). Given the excess $m S(X,s;E) \ge m\log q + m^{\xi}$, every admissible family has $\limsup_{X} e(T) \le 0$. The mechanism is the product formula applied at every prime of $(X/s)E$ to powers of the outputs, with a tag at each prime certifying that the score can be lowered by $d_p \log p$ per power. Summing the $m$ tags over the window saves $k\,m\,S(X,s;E)$ against a size bound $k(m\log q + o(\log m))$, a difference of at least $kr$ with $r = m^{\xi}/2$, which the binomial coefficients of the translation matrices can absorb only if an exponentially small fraction $k/\ell \le e^{1-r}$ of the degree goes to the output. The pressure calculus of Part II (Sections 6 to 8) and the activation inequality, Theorem 11.2 in Part III (Sections 9 to 12), turn this into a bound on the exponent per copy in nearly optimal sectors, and interpolation in characteristic zero recovers the exact labels before reduction modulo $q$ (Section 12). % NUM:B-25
+\item Lower bound, from the digits (Theorem 5.6 of \cite{OAI}). Using only the lengths, gaps and covering properties of the intervals, and for $q$ sufficiently large, one admissible family is constructed with $e(T) \ge c_0 A - o(A)$, where $c_0 = \Delta \log q/100$ and $\Delta = \tfrac12\int_2^3 (1+t^2)^{-3/2}\, dt \approx 0.027128$. The construction writes each output as $y = w + \sum_{j=m}^{N-1} z_j$ with summands held at separate points, obtains $m$ tags for each $z_j$ by splitting each factor into summands, held at points chosen so that every splitting of the momentum forces each of the $m$ factors to contribute nearly $1/m$ (Sections 15 to 18), combines the digits with an accumulated loss $o(A)$ per output (Sections 13 and 14), and treats the high digits by a separate factorisation (Sections 19 and 20). % NUM:A-8
+\end{itemize}
+Since $A \to \infty$, $c_0 A - o(A) \le o(1)$ is impossible. The two bounds use the same $H$, the same $J$ and the same tensor. Figure 2.2 of the manuscript is reproduced in spirit as Figure~\ref{fig:two} here.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=5mm and 14mm, every node/.style={font=\small}, box/.style={draw, rounded corners, inner sep=5pt, fill=black!4, align=center}]
+\node[box] (zero) {zero of $\zeta_K$ with $\tfrac12 < \Re w < 1$};
+\node[box, below=of zero] (exc) {persistent prime excess\\ $mS(X,s;E) \ge m\log q + m^{\xi}$};
+\node[box, below=of exc] (up) {$e(T) \le o(1)$ for every admissible $T$\\ (product formula, tags, pressure)};
+\node[box, right=of zero] (dig) {intervals, dilations,\\ independent digits};
+\node[box, below=of dig] (con) {one admissible $T$ built\\ from the digits};
+\node[box, below=of con] (low) {$e(T) \ge c_0 A - o(A)$,\\ $A = \lfloor\sqrt{\log m}\rfloor \to \infty$};
+\draw[-{Latex[length=2mm]}] (zero) -- (exc); \draw[-{Latex[length=2mm]}] (exc) -- (up);
+\draw[-{Latex[length=2mm]}] (dig) -- (con); \draw[-{Latex[length=2mm]}] (con) -- (low);
+\node[below=6mm of $(up)!0.5!(low)$, font=\small\itshape] {same $H$, same $J$, same tensor: contradiction};
+\end{tikzpicture}
+\caption{The two bounds for the excess per output, after Figure 2.2 of \cite{OAI}. Only the left column uses the zero; both use the theory of powers of Part II of \cite{OAI}.}
+\label{fig:two}
+\end{figure}
+
+\subsection{What the proof does not do}
+
+Corollary 1.2 of \cite{OAI} places the zeros and poles of Artin $L$ functions in the strip on the critical line; since the argument does not exclude poles there \cite[\S 1]{OAI}, it does not prove Artin's holomorphy conjecture in the strip. The exponent $1/2$ enters through the angular budget (5.3) of \cite{OAI}, which the manuscript calls the height estimate: testing at scale $1/m$ costs a factor of order $m$ for each of $m$ factors, and this cost must be $o(X)$; the budgets are listed in Section~\ref{sec:md}.
+
+\section{The Functional Is a Free Energy}\label{sec:free}
+
+The direct sum rule of \cite[\S 4.2]{OAI} is the following. For placed tensors with values $c_j$ under the functional, placed on a common finite set $S$ of points, the direct sum has value
+\begin{equation}\label{eq:soft}
+\softw_W(c) \;=\; W \log \sum_j e^{c_j / W}, \qquad W = W(S) = \int h_S\, d\mu ,
+\end{equation}
+where $h_S(P) = \max_{x \in S} x \cdot P$ is the support function and $\mu$ is half arc length on the unit circle. So $W(S)$ is the width of $S$ in the sense of \cite[\S 4.2]{OAI}, which for planar $S$ is half the perimeter of the convex hull (in the usual normalisation the mean width of a planar convex body is its perimeter divided by $\pi$); for two points $W(\{x,y\}) = |x-y|$. At $W = 0$ the rule is $\max_j c_j$, and the value $-\infty$ of the zero tensor is allowed. Consequently, for a sum of $M$ tensors in the same spaces,
+\begin{equation}\label{eq:fold}
+H\Bigl(\sum_{j=1}^{M} T_j\Bigr) \;\le\; \softw_{W(S)}\bigl(H(T_j)\bigr) \;\le\; \max_j H(T_j) + W(S) \log M ;
+\end{equation}
+the left inequality holds because the sum is obtained from the direct sum by folding with integral matrices, a restriction, and the second inequality is an entropy bound, as the next proposition shows.
+
+\begin{proposition}[The direct sum rule is the Gibbs variational principle]\label{prop:gibbs}
+For $W > 0$ and a finite family $c = (c_j)$ with values in $[-\infty, \infty)$, not all $-\infty$,
+\[
+\softw_W(c) \;=\; \max_{\pi} \Bigl\{ \sum_j \pi_j c_j + W\, \mathcal{H}(\pi) \Bigr\} ,
+\]
+the maximum over probability vectors $\pi$, with $\mathcal{H}(\pi) = -\sum_j \pi_j \log \pi_j$ the Shannon entropy, attained at the Gibbs law $\pi_j \propto e^{c_j/W}$. Hence $\softw_W(c) = W \log Z$, where $Z = \sum_j e^{c_j/W}$ is the partition function of a system with energies $-c_j$ at temperature $W$; thus $\softw_W(c)$ is minus the Helmholtz free energy, its limit as $W \to 0$ is $\max_j c_j$, minus the ground state energy, and the second inequality of \eqref{eq:fold} is the statement that the entropy of a law on $M$ points is at most $\log M$.
+\end{proposition}
+
+\begin{proof}
+For fixed $c$ and $W$, $\sum_j \pi_j c_j + W \mathcal{H}(\pi) = W \log Z - W\, \KL(\pi \,\|\, \gamma)$ where $\gamma_j = e^{c_j/W}/Z$, by expanding the divergence. The divergence is nonnegative and vanishes only at $\pi = \gamma$. If some $c_j = -\infty$, the same holds with $\pi_j = 0$ for those $j$.
+\end{proof}
+
+Two things follow from reading \eqref{eq:soft} this way. One is the meaning of the temperature. The width of the placement is the price, in nats per unit of label entropy, of spreading a label over a set of points: a label with $q$ values held at two points one unit apart costs $\log q$, held at the vertices of a unit equilateral triangle $\tfrac32 \log q$. Read this way, the manuscript's lower bound says that the extra digits contribute at least $c_0 = (\Delta/100) \log q$ per digit per output, a fixed fraction of the entropy $\log q$ of a digit, which the geometry cannot absorb (Theorem 5.6 of \cite{OAI}); this is a reading of the theorem, not a statement of the manuscript. The other is the meaning of the spectral point. The manuscript records that for a finite set $S$ of positive diameter the map $T \mapsto \exp\bigl(H(T)/W(S)\bigr)$ is a spectral point in Strassen's sense \cite[\S 4.2]{OAI}: monotone under restriction, multiplicative under tensor product, additive under direct sum. In the free energy reading the spectral point is the partition function itself: on a direct sum of tensors with values $c_j$ it takes the value $\sum_j e^{c_j/W} = Z$, and $H/W(S) = \log Z$ is minus the free energy divided by the temperature. Additivity under direct sums is the statement that partition functions add over disjoint unions of state spaces, which is \eqref{eq:soft} with $W$ divided out; multiplicativity under tensor products is the statement that log partition functions of independent systems add; and the rank $r$ diagonal, with value $W(S) \log r$, is $r$ states of zero energy. The dictionary holds on one fixed $S$, and only on a direct sum does the spectral point literally become a sum of Boltzmann weights. % NUM:A-10 A-8
+
+\begin{proposition}[The manuscript's spectral point]\label{prop:spec}
+Fix a finite set $S$ of positive diameter and let $H$ satisfy the axioms of \cite[\S 4.2]{OAI} on tensors placed on $S$. Then $\varphi(T) = \exp\bigl(H(T)/W(S)\bigr)$ is monotone under restriction, multiplicative under tensor product and additive under direct sum, and it sends the zero tensor to $0$ and the unit tensor $\langle n \rangle$ to $n$, so $\varphi$ is a point of Strassen's asymptotic spectrum of the semiring of tensors placed on $S$.
+\end{proposition}
+
+The manuscript states this itself \cite[\S 4.2]{OAI}; the proof is a check of its axioms.
+
+\begin{proof}
+Monotonicity is the axiom that $H$ cannot increase under local maps, and $\exp(\cdot / W)$ is increasing. Multiplicativity is additivity of $H$ under tensor product, since both factors are placed on the same $S$ and $W(S)$ does not change. For direct sums, the direct sum rule \eqref{eq:soft} holds with equality for tensors in disjoint spaces placed on the same $S$, so
+\[
+\varphi(T_1 \oplus T_2) = \exp\Bigl( \log \sum_{j} e^{H(T_j)/W(S)} \Bigr) = \varphi(T_1) + \varphi(T_2) .
+\]
+The unit tensor is nonzero, so $H(\langle 1 \rangle)$ is real, and $H(\langle 1 \rangle) = H(\langle 1 \rangle \otimes \langle 1 \rangle) = 2H(\langle 1 \rangle)$ gives $\varphi(\langle 1 \rangle) = 1$; additivity then gives $\varphi(\langle n \rangle) = n$, since $\langle n \rangle$ is the direct sum of $n$ copies of $\langle 1 \rangle$. The zero tensor has $H = -\infty$, so $\varphi(0) = 0$.
+\end{proof}
+
+The content of the proposition is only that the temperature in \eqref{eq:soft} is the same $W(S)$ that divides $H$. Under two hypotheses, that the value of a direct sum on $S$ depends only on the values of its summands and that $\exp(H/W(S))$ is additive on direct sums, the rule is forced to be $\softw_{W(S)}$; this is a consistency requirement, not a derivation of the rule. The maximum would give a functional $\exp(H/W)$ that is subadditive and not additive on direct sums (it would send $\langle 2 \rangle$ to $1$), hence not a spectral point.
+
+\begin{remark}
+The movement bound $|H(T;x) - H(T;y)| \le \sum_i |x_i - y_i| \log r_i$ of \cite[(4.1)]{OAI} says that $H$ is Lipschitz in the placement, the constant on leg $i$ being $\log r_i$, the largest entropy that leg can carry, and joint convexity in the positions says that the value is a convex function of the geometry.
+\end{remark}
+
+\section{Pressure and Convex Duality}\label{sec:ld}
+
+The manuscript's upper bound runs through a quantity it calls pressure \cite[\S 2.6, \S 7]{OAI}. Powers of an output $z$ appear through the translation matrices $[Y^{\ell-k}](Y+z)^{\ell} = \binom{\ell}{k} z^k$, whose entries in a tensor product are grouped by total degree; each group is a finite tensor in which the total exponent of $z$ is fixed. One adds a score linear in the degrees to the value of $H$ on each group, divides by the number of copies and takes the supremum. Adding $uk$ to the score favours large exponents when $u > 0$; each group gives an affine function of $u$ whose slope is the exponent per copy, and the slope of the supremum, where it exists, is the exponent per copy in nearly optimal groups. The positions enter through affine functions $x \cdot P + b$ on the dual plane, and $P$ is called a momentum. This paragraph follows \cite[\S 2.6]{OAI} closely. The score is the tilt; the momentum is the variable dual to the position, a different thing.
+
+\begin{proposition}[The pressure is a supremum of affine functions]\label{prop:pressure}
+Consider one output $z$ and an unmarked array, fix a constant $C$, and let $h_N(k)$ be the largest value $H(T)$ among the sectors $T$ of $N$ copies with all degree totals at most $CN$ in which the total exponent of $z$ is $k$ (the special case of \cite[Definition 7.1]{OAI} with scores $+u$ and $-u$ on the two degree legs of the translation matrix). The pressure at score $u$ is
+\[
+R(u) \;=\; \sup \; \limsup_{N \to \infty} \frac{h_N(k_N) + u\, k_N}{N} ,
+\]
+the supremum over sequences with $0 \le k_N \le CN$. Passing to a subsequence along which the upper limit is attained and $k_N/N$ converges, as \cite[Definition 7.1]{OAI} allows, changes nothing, and we assume both.
+\begin{enumerate}
+\item[\textup{(i)}] $R$ is a supremum of affine functions of $u$, one for each sequence of sectors, with slope its exponent per copy $\lim k_N/N$; hence $R$ is convex.
+\item[\textup{(ii)}] The sectors with degree totals at most $CN$ number polynomially many in $N$, so replacing the maximum over sectors by a log sum exp changes the rate by $O((\log N)/N)$: $R(u) = \limsup_N N^{-1} \log \sum_{k \le CN} e^{h_N(k) + uk}$, a scaled log Laplace transform, in the score, of the weights $e^{h_N(k)}$. Subtracting $R(0)$ normalises it into a scaled cumulant generating function.
+\item[\textup{(iii)}] If $R$ is differentiable at $u$, every sequence of sectors with rate $R(u)$ has exponent per copy $R'(u)$; more generally, for every $\eta > 0$ there is $\varepsilon > 0$ such that every sequence with rate at least $R(u) - \varepsilon$ has exponent per copy within $\eta$ of $R'(u)$.
+\item[\textup{(iv)}] With $h(x)$ the best limiting value per copy among sectors with exponent per copy $x$, $R(u) = \sup_x \bigl(h(x) + ux\bigr)$, and $-R^*$, where $R^*(x) = \sup_u (ux - R(u))$, is the closed concave upper envelope of $h$. The deficit $R(0) + R^*(x)$ is the amount per copy by which the best sectors with exponent per copy $x$ fall short of the best sectors overall, where $h$ coincides with its closed concave envelope.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is the definition. (ii) For reals $a_1, \dots, a_G$, $\max_k a_k \le \log \sum_k e^{a_k} \le \max_k a_k + \log G$, and on an array with $L$ degree legs the sectors with all degree totals at most $CN$ number at most $(CN+1)^{L+1}$; a maximiser $k_N$ of $h_N(k) + uk$ for each $N$ is one of the sequences in the supremum. (iii) Let $x$ be the exponent per copy of a sequence with rate at least $R(u) - \varepsilon$. Then $R(u+t) \ge R(u) - \varepsilon + xt$ for all $t$, while differentiability gives $R(u+t) \le R(u) + R'(u)t + o(t)$, so $(x - R'(u))t \le \varepsilon + o(t)$. With $\varepsilon = 0$, dividing by $t$ and letting $t \to 0$ from both sides gives $x = R'(u)$; in general $t = \pm\sqrt\varepsilon$ gives $|x - R'(u)| \le \sqrt\varepsilon + o(1)$ as $\varepsilon \to 0$. (iv) The formula for $R$ is (i) regrouped by slope; it says $R$ is the convex conjugate of $-h$, so $R^*$ is the closed convex envelope of $-h$ by the theorem of Fenchel and Moreau.
+\end{proof}
+
+The manuscript's own description of the step is the analogue of (iii) in the intercepts: ``At a point of differentiability, the derivatives of the normalized pressure increment with respect to the intercepts $b$ give nonnegative weights on the pieces that attain the profile where it is nonnegative,'' and ``the sum of the weights is therefore the limiting exponent per copy in the rescaled units of Section 11'' \cite[\S 2.6]{OAI}, proved there by a shift of the intercepts \cite[\S 11]{OAI}. These weights $b_i$ are nonnegative and sum to the exponent per copy, not to one, so they are not a probability law: they apportion the exponent per copy among the pieces. The activation inequality, Theorem 11.2 of \cite{OAI}, bounds the savings weighted by them, $\sum_i b_i \gamma_i$, by the sum over all sensors of the height and binomial cost $\bar k h_z + \bar k \log(e D_f/\bar k)$, where $\bar k$ is the exponent per copy, and Corollary 11.3 bounds the resulting increase in pressure. So the step that converts a prime excess into a bound on the exponent per copy is a convex duality: an envelope identity together with the activation inequality. No large deviation principle and no theorem of G\"artner and Ellis is involved; if the maximum over sectors is replaced by a log sum exp, the derivative becomes the mean exponent under the exponentially tilted weights, an elementary identity.
+
+What the reading buys is a name for the step that kills the zero. The excess $m S(X,s;E) - m\log q \ge m^{\xi}$, multiplied by the exponent $k$, is a lower bound on how much the tags save; the size bound is an upper bound on the pressure; and the inequality $k r \le \log\binom{\ell}{k} \le k \log(e\ell/k)$ of \cite[\S 2.6]{OAI}, with $r = m^{\xi}/2$, forces $k/\ell \le e^{1-r}$. It is an entropy bound: the logarithm of the number of ways to place $k$ powers among $\ell$ degrees can pay for a saving $r$ per power only if $k/\ell \le e^{1-r}$. In probabilistic terms it is the first moment bound for a binomial: if $\ell$ independent trials each succeed with probability $e^{-r}$, the expected number of $k$ element sets of successes, $\binom{\ell}{k} e^{-rk}$, is below one once $k/\ell > e^{1-r}$. The same counting estimate underlies Chernoff's bound for binomial tails, but the manuscript's statement is deterministic: there is no probability in it. Parts II and III of \cite{OAI} (the pressure calculus of Sections 6 to 8 and the activation inequality of Section 11) make the bound hold uniformly over placements, directions and scales. % NUM:B-25
+
+\section{The Excess Is a Moderate Deviation}\label{sec:md}
+
+The exponent $1/2$ is the content of the Riemann hypothesis, and it is worth being exact about where the manuscript gets it. Three constraints fix the multiplicity $m$.
+\begin{enumerate}
+\item A zero off the line gives an excess of at least $m^{-1+\xi}$ in total over a set of logarithmic measure about $\log q$ (Lemma 3.3), so the gain at multiplicity $m$ is at least $m^{\xi}$, which must diverge: $\xi > 0$. % NUM:A-5
+\item The height bound at $m+A$ digits is $(m+A)\log q$, and the extra digits must cost less than the gain: $A \log q < m^{\xi}$ (in general $A(\log q)/d < m^{\xi}$), which holds for large $m$ when $A = \lfloor \sqrt{\log m} \rfloor$. % NUM:B-25
+\item Testing at scale $1/m$ incurs a factor of order $m$ for each of $m$ factors in the angular budget (5.3), and the manuscript needs the comparison $m^{2+50\xi} = o(X)$ of its Section 5.4 and the archimedean expense $n m^{2+60\xi} = o(nX)$ of its Lemma 12.1 \cite[\S 2.7, \S 5.4, Lemma 12.1]{OAI}; the second is the binding one, $(2+60\xi)(1/2-\delta) < 1$ (Section~\ref{sec:improve}). % NUM:A-9 Q-4
+\end{enumerate}
+The third is the one that places $m$ just below $\sqrt X$. It is a deterministic budget, not a probabilistic regime. In the classical setting, a sum of $X$ independent terms has fluctuations of order $\sqrt X$; deviations of order $a_X$ with $\sqrt X \ll a_X \ll X$ are the moderate deviations, governed, under an exponential moment condition, by the Gaussian rate $a_X^2/(2\sigma^2 X)$; and deviations of order $X$ are the large deviations governed by the full Cram\'er rate. The multiplicity $m \asymp X^{1/2 - \delta}$ lies below the fluctuation scale $\sqrt X$, so it is not itself a deviation. What is a moderate deviation is the excess. In Cram\'er's random model the weighted count $S_C(X,s;E)$ has standard deviation at most of order $X^{-1/2} m^{\xi} (\log X)^{1/2}$, attained when $E$ lies at the bottom of the range, and the excess a zero produces, at least $m^{-1+\xi} = m^{\xi} X^{-1/2+\delta}$, is at least $X^{\delta} (\log X)^{-1/2}$ standard deviations of the count but still $o(1)$ relative to its mean: on the scale of counts, a deviation between $\sqrt X$ and $X$. The multiplicity $m$ is the factor that amplifies this excess into the divergent gain $m^{\xi}$, while the quadratic cost $m^{2+O(\xi)}$ stays a vanishing fraction of the budget $X$. The constraint $m^2 = o(X)$ also appears, up to logarithms, as the exponent of a Hoeffding bound in the randomised rounding (Section~\ref{sec:rounding}). Figure~\ref{fig:scales} draws the scales, and Proposition~\ref{prop:cramer} below shows that in Cram\'er's model the threshold $a = 1/2$ for $m = X^{a}$ is sharp. % NUM:A-11 C-1
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_scales.pdf}
+\caption{Left: with $m = X^{a}$, against $a$, the exponents (to base $X$) of the excess $m^{-1} = X^{-a}$ that the tensor argument must refute, of the contribution $X^{\beta - 1}$ of a zero for $\beta = 0.6$ and $\beta = 0.55$, and of the scale $X^{-1/2}$ of the error under the hypothesis, with the budget $a < \tfrac12$ ($\xi$ neglected; the binding budget is $m^{2+60\xi} = o(X)$); the shaded window is $1 - \beta < a < \tfrac12$ for $\beta = 0.6$. Right: the direct sum rule $\softw_W(c)$ of \eqref{eq:soft} for $c = (2.5, 2, 1)$ as a function of the temperature $W$, between $\max_j c_j = 2.5$ and $\max_j c_j + W \log 3$ of \eqref{eq:fold}.} % NUM:A-12 Q-9
+\label{fig:scales}
+\end{figure}
+
+\begin{proposition}[Theorem 3.1 of \cite{OAI} with the scales named]\label{prop:md}
+Let $K$ be Galois over $\Q$ with group $G$, $d = |G|$, and let $S_C(X,s;E)$ be the weighted count of \cite[\S 3.1]{OAI}, in which each unramified prime $p$ with $sp/X \in E$ carries the weight $d_p \log p\, F_C(\mathrm{Frob}_p)$, $F_C = 1_C/|C|$. Fix $b > 0$ and $0 < \delta < 10^{-3}$, put $\xi = \delta/1000$ and let $m \asymp X^{1/2-\delta}$. Under the extended Riemann hypothesis for $\zeta_K$, for every class $C$, every $\ell > 0$ and all measurable sets $E$ and intervals $I$ in $[m^{-\xi}, m^{\xi}]$ with $|I|_{\log} = \ell$, % NUM:A-5
+\[
+\inf_{s \in I} S_C(X,s;E) \;\le\; |E|_{\log} \Bigl( \frac1d + O_{K,\ell}\bigl( X^{-1/2} m^{\xi} \bigr) \Bigr) . % NUM:A-5
+\]
+A zero off the line produces, for some such $\delta$, some class $C$ and some $\ell$, along a sequence $X \to \infty$, sets with $|E|_{\log} \le b$ and $\inf_{s \in I} S_C(X,s;E) \ge b/d + m^{-1+\xi}$: a persistent excess of size $m^{-1+\xi} = X^{-1/2+\delta+O(\xi)}$, which exceeds the error term of the bound above by the factor $X^{1/2}/m \asymp X^{\delta}$. The hypothesis is therefore equivalent to the absence of such a persistent excess, uniform over an interval of dilations, and the tensor argument detects an excess of this size by amplifying it $m$ times. % NUM:A-5
+\end{proposition}
+
+This is Theorem 3.1 of \cite{OAI} with the scales named, not a theorem of ours. The bound is one sided and concerns the infimum over each interval of dilations, not every dilation. It fixes the role of $\delta$: with $m$ of order $X^{1/2}$ the third constraint fails, and in Theorem 3.1 itself the threshold $m^{-1+\xi}$ and the error $X^{-1/2} m^{\xi}$ would be of the same order for any fixed $\xi > 0$; Proposition~\ref{prop:cramer} below shows that in Cram\'er's model, with $m = X^{1/2}$ and any fixed $\xi$ with $0 < \xi < 1/100$, the excess condition holds by fluctuations alone, almost surely for arbitrarily large $X$. The parameter $\delta$ is internal to the proof by contradiction: it is chosen from the zero, with $10\delta < \beta - 1/2$. The manuscript fixes $\xi = \delta/1000$, and the margin $X^{\delta}$ pays for the budgets of the third constraint above, for the Hoeffding exponent $X/(m^2 \log^5 m)$, of order $X^{2\delta}$ up to logarithms, and for the comparison of the rounding loss with the excess $X^{-1/2+7\delta}$ of Lemma 3.5 in Section 3.4. The converse direction of Theorem 3.1, that the hypothesis forbids a persistent excess, is not used in the proof of the main theorem; the manuscript proves it in its Section 3.5 by averaging over the dilation, for every measurable $E$. It is a classical explicit formula estimate, and we give an explicit form of it for windows made of boundedly many intervals. % NUM:A-13
+
+\begin{proposition}[The hypothesis forbids a persistent excess on boundedly many intervals]\label{prop:converse}
+Let $K$ be a number field, $L/K$ a finite Galois extension with group $G$, $C \subset G$ a conjugacy class, and assume the Riemann hypothesis for $\zeta_L$. Let $E \subset [1, q]$ be a union of at most $N_E$ intervals of total logarithmic measure $b$, let $I$ be a compact set of positive dilations, and let $N_C(X,s;E)$ be the count of \eqref{eq:conv} below, in which each prime of the class carries the class weight one in place of $F_C$. Then uniformly for $s \in I$ and $X \ge 2$,
+\begin{align}
+N_C(X, s; E) \;&=\; \sum_{\substack{\mathfrak p \text{ unramified},\ \mathrm{Frob}_{\mathfrak p} = C \\ s\, N\mathfrak p / X \in E}} \frac{N\mathfrak p - 1}{(N\mathfrak p)^2} \log N\mathfrak p \label{eq:conv} \\
+&=\; \frac{|C|}{|G|}\, b \;+\; O\Bigl( N_E\, \frac{\log X\, ([L:\Q] \log X + \log d_L)}{X^{1/2}} \Bigr) , \notag
+\end{align}
+with an implied constant depending only on $q$, $I$ and $L$. In particular, for windows made of a bounded number of intervals the excess $N_C - b|C|/|G|$ is $O(X^{-1/2} m^{\xi})$, and since the count with the weight $F_C = 1_C/|C|$ is $N_C/|C|$, this is the bound (3.1) of \cite[Theorem 3.1]{OAI} in the special case of base field $\Q$, a fixed compact $I$ and a set $E$ in $[1,q]$ of fixed logarithmic measure $b > 0$. For an arbitrary measurable $E$, as Theorem 3.1 allows and as the construction of Lemma 3.3 produces (with up to of order $m^8$ components), the manuscript proves the bound by averaging in the dilation \cite[\S 3.5]{OAI}, and the argument below does not apply. % NUM:A-4
+\end{proposition}
+
+\begin{proof}
+Write $\psi_C(x) = \sum_{N\mathfrak p^k \le x,\ \mathrm{Frob} = C} \log N\mathfrak p$ for the Chebyshev function of the class. Under the Riemann hypothesis for $\zeta_L$, the effective Chebotarev theorem in the form of Lagarias and Odlyzko \cite{LO}, as sharpened by Serre, gives
+\[
+\psi_C(x) = \frac{|C|}{|G|}\, x + O\bigl( x^{1/2} \log x\, ( [L:\Q] \log x + \log d_L ) \bigr) .
+\]
+The prime powers with $k \ge 2$ contribute $O_L(x^{1/2})$ to $\psi_C$ and may be dropped. For a single interval $(u, v]$ with $1 \le u < v \le q$, partial summation against the weight $g(t) = (t-1) t^{-2}$ gives
+\begin{align*}
+\sum_{\substack{\mathrm{Frob} = C \\ uX/s < N\mathfrak p \le vX/s}} g(N\mathfrak p) \log N\mathfrak p
+&= \int_{uX/s}^{vX/s} g(t)\, d\psi_C(t) \\
+&= \frac{|C|}{|G|} \int_{uX/s}^{vX/s} g(t)\, dt + \bigl[ g\, E_C \bigr]_{uX/s}^{vX/s} - \int_{uX/s}^{vX/s} E_C(t)\, g'(t)\, dt ,
+\end{align*}
+where $E_C(t) = \psi_C(t) - (|C|/|G|)\,t$. The main term is $\frac{|C|}{|G|}\bigl( \log(v/u) + O(s/(uX)) \bigr)$, and $\log(v/u)$ is the logarithmic length of the interval. For the error, $|g(t)| \le 1/t$ and $-1/t^2 \le g'(t) \le 0$ for $t \ge 2$, so with $E_C(t) = O(t^{1/2} B)$ where $B = \log X\, ([L:\Q] \log X + \log d_L)$ on the range $t \in [X/\sup I,\, qX/\inf I]$, the boundary terms are $O_I(B X^{-1/2})$ and the integral is $O\bigl( B \int_{X/\sup I}^{\infty} t^{-3/2}\, dt \bigr) = O_I(B X^{-1/2})$. Summing over the $N_E$ intervals gives the claim, the $O(s/(uX))$ terms being absorbed since $s \in I$ is bounded and $u \ge 1$.
+\end{proof}
+
+The proof is Chebyshev's partial summation with the Riemann hypothesis supplying $E_C(t) = O(t^{1/2+o(1)})$, and it shows what the error term contains: the logarithms of the Chebotarev error and the number $N_E$ of intervals. The argument is classical. The manuscript proves both directions of Theorem 3.1 (its Sections 3.4 and 3.5); the forward direction, that a zero produces an excess, is proved together with its Lemma 3.3, and Proposition~\ref{prop:window} below treats a simplified form of its analytic step. Appendix A of \cite{OAI} already deduces from its main theorem, by the explicit formula, square root bounds for smooth prime counts in Frobenius classes in short intervals (Corollary A.1 there).
+
+\begin{proposition}[The exponent one half in Cram\'er's model]\label{prop:cramer}
+Fix $\varpi \in (0,1]$, $b > 0$, $\ell > 0$, $0 < \xi < 1/100$ and $a \in (0,1)$. Let $(\varepsilon_n)_{n \ge 3}$ be independent with $P(\varepsilon_n = 1) = \varpi/\log n = 1 - P(\varepsilon_n = 0)$, put $w_n = (n-1) n^{-2} \log n$, so that $w_p = d_p \log p$ at primes, and $S(X,s;E) = \sum_{n \ge 3} \varepsilon_n w_n 1_E(sn/X)$. For $X > 1$ let $m = X^{a}$, and let $\mathcal A_X$ be the event that there are a measurable set $E$ with $|E|_{\log} \le b$ and an interval $I$ with $|I|_{\log} = \ell$, both in $[m^{-\xi}, m^{\xi}]$, such that $\inf_{s \in I} S(X,s;E) \ge \varpi b + m^{-1+\xi}$. This is condition (2) of \cite[Theorem 3.1]{OAI} at the scale $X$ in the model, with $\varpi$ in the role of $1/|G|$. % NUM:C-1
+\begin{enumerate}
+\item[\textup{(i)}] If $a \ge 1/2$, including $a = 1/2$, then almost surely $\mathcal A_X$ holds for arbitrarily large $X$. More precisely, with $\nu = 1 - 2a\xi$, there are an integer $N_1 = N_1(b,\ell)$ and $X_1$ such that for every $X \ge X_1$ the set $\mathcal A_X$ contains an event $\mathcal G(X)$, depending only on the $\varepsilon_n$ with $\nu \log X \le \log n < \nu\log X + \ell + 2b$, with $P(\mathcal G(X)) \ge 4^{-N_1}$; along $X_j = \exp(j(\ell + 2b)/\nu)$ the events $\mathcal G(X_j)$ are independent, and almost surely infinitely many of them occur. % NUM:C-1 C-5
+\item[\textup{(ii)}] If $a < 1/2$, then almost surely $\mathcal A_X$ fails for all sufficiently large $X$. More precisely, for all large $j$ the union of the $\mathcal A_X$ over $X \in [2^j, 2^{j+1}]$ is contained in an event $\mathcal H_j$ with $P(\mathcal H_j) \le 2\exp\bigl(-c_B 2^{j(1-2a)}/(j+1)\bigr)$, where $c_B > 0$ depends only on $b$, $\ell$, $a$ and $\xi$; hence $\sum_j P(\mathcal H_j) < \infty$. % NUM:C-1 C-2
+\end{enumerate}
+\end{proposition}
+
+The event $\mathcal A_X$ is a union over uncountably many $E$ and $I$ and need not be measurable; the proposition is stated through the measurable events $\mathcal G(X) \subset \mathcal A_X$ and $\mathcal H_j \supset \bigcup_{X \in [2^j, 2^{j+1}]} \mathcal A_X$, which is all that ``almost surely'' requires here.
+
+\begin{proof}[Sketch of proof]
+Put $Y_n = (\varepsilon_n - \varpi/\log n) w_n$: independent, centred, with $|Y_n| \le w_n$ and variance at most $\varpi(\log n)/n^2$; every $n$ that enters lies in $[X^{\nu}, X^{2-\nu}]$. For $a < 1/2$, averaging $S(X, e^v; E)$ over $v \in \log I$ bounds the infimum by $\sum_n \varepsilon_n w_n \vartheta(\log(n/X))$, with a kernel $\vartheta$ with values in $[0,1]$, integral at most $b$ and total variation at most $2b/\ell$. A Riemann sum bounds the mean of this sum by $\varpi b + O(X^{-\nu})$, an error below the margin $m^{-1+\xi}$ by a power of $X$, and summation by parts bounds its fluctuation by $(1 + 2b/\ell)$ times a maximal partial sum of the $Y_n$ over a dyadic range of $X$, which depends neither on $X$ in that range nor on $E$ and $I$. A Bernstein maximal inequality makes this maximum exceed a fixed multiple of $X^{-a(1-\xi)}$ only with probability $2\exp(-c_B 2^{j(1-2a)}/(j+1))$, and the first lemma of Borel and Cantelli gives (ii). For $a \ge 1/2$, take $E = [m^{-\xi}, m^{-\xi} e^{b}]$ at the bottom of the range and $I = [m^{\xi} e^{-\ell}, m^{\xi}]$ at the top, so that the windows are $\log n \in [y + \tau, y + \tau + b]$ with $y = \nu \log X$ and $\tau \in [0, \ell]$, and cut $[y, y + N_1 h)$, where $h = b/N_0$ for a large integer $N_0$ and $\ell + b < N_1 h \le \ell + 2b$, into $N_1$ blocks of logarithmic length $h$. On the event that every block sum is at least half its standard deviation and every maximal prefix sum of a block at most four standard deviations, every window sum exceeds its mean by a fixed multiple of the scale $(\varpi y)^{1/2} e^{-y/2}$ of the standard deviations, which exceeds $m^{-1+\xi}$ for large $X$ exactly because $a \ge 1/2$. The theorem of Berry and Esseen and the Bernstein and Doob bound give this event probability at least $4^{-N_1}$, the events along $X_j$ depend on disjoint sets of the $\varepsilon_n$, and the second lemma of Borel and Cantelli gives (i). The full proof is in Appendix~\ref{app:cramer}. % NUM:C-1 C-2 C-3
+\end{proof}
+
+The model has no zeros, and Proposition~\ref{prop:cramer} says that condition (2) of Theorem 3.1 is met by fluctuations alone, for $0 < a < 1$, exactly when $a \ge 1/2$: at the bottom of the admissible range, $n \approx X m^{-2\xi}$, the standard deviation of the count is of order $X^{-1/2} m^{\xi} (\log X)^{1/2}$, while the margin is $m^{-1+\xi}$, which lies below that standard deviation when $a \ge 1/2$ and above it by $X^{1/2-a}$ up to a factor $(\log X)^{1/2}$ when $a < 1/2$. So in Cram\'er's model, with $\xi > 0$ kept fixed, the margin $\delta > 0$ of Theorem 3.1 cannot be removed, and the quadratic budget $m^{2+O(\xi)} = o(X)$ of the tensor side sits at the same threshold. Whether the same holds for the primes under the Riemann hypothesis is Open Problem~\ref{op:quad}. % NUM:C-1
+
+\begin{remark}[Chebyshev, Mertens and the law of large numbers]
+Equation \eqref{eq:mertens} with $H = M$ is a bound at the scale of orders of magnitude: it says $\sum_{p \le M}(\log p)/p$ does not exceed its main term $\log M$ by more than a constant, with no information about fluctuations. In the analogy we use, the law of large numbers is the prime number theorem $\psi(x) \sim x$, and the Riemann hypothesis is the error term at the central limit scale of Cram\'er's model; the distance from Chebyshev to Riemann is the distance from below the law of large numbers to the central limit scale. The manuscript travels it by giving each prime in the window the weight $m\, d_p \log p$, with $m \asymp X^{1/2-\delta}$, in place of the weight about $(\log p)/p$ of \eqref{eq:mertens}. Table 2.1 of \cite{OAI} sets Bombieri's multiplicity $r = \sqrt Q$ beside $m \asymp X^{1/2-\delta}$. In both settings the multiplicity is chosen with its square at most the size of the counting problem ($r^2 = Q$ for curves, $m^2 = o(X)$ here), and in both the resulting error term is of the order of the standard deviation of a random model ($\sqrt Q$ for a sum of $Q$ independent signs, $\sqrt x$ up to a logarithm in Cram\'er's model). We read the two square roots this way, as a heuristic and not as a statement of either proof. % NUM:Q-6 B-25
+\end{remark}
+
+\section{Bayesian versus Strassen}\label{sec:bayes}
+
+The title of this paper sets Bayesian ideas beside Strassen's spectrum. There is no Bayesian version of the spectrum under that name, and we know no formulation of Strassen's theory as Bayesian updating. There are three places where the spectrum has a structural kinship with Bayesian and information theoretic ideas, and we set them out, followed by the two steps of the proof that are probabilistic.
+
+\subsection{The known explicit spectral points are maximum entropy functionals}
+
+Strassen's upper support functionals \cite{Str91} evaluate a tensor by the largest $\theta$ weighted sum of marginal Shannon entropies that a probability law on its support permits, minimised over bases: for $t \in \F^{n_1} \otimes \F^{n_2} \otimes \F^{n_3}$ and $\theta$ in the simplex,
+\begin{equation}\label{eq:support}
+\log \zeta^{\theta}(t) \;=\; \min_{\text{bases}} \; \max_{P \in \mathcal{P}(\mathrm{supp}\, t)} \sum_{i=1}^{3} \theta_i\, \mathcal H(P_i) ,
+\end{equation}
+with $P_i$ the $i$th marginal of a probability law $P$ on the support, and the logarithm and the entropy taken in the same base. Strassen proved that \eqref{eq:support} is monotone, normalised, additive under direct sum and multiplicative on oblique tensors, so that it is a spectral point on the semiring of oblique tensors \cite{Str91}. The quantum functionals of Christandl, Vrana and Zuiddam \cite{CVZ} replace the support by the moment polytope of the orbit closure and Shannon entropy by the von Neumann entropy of the marginals; they are spectral points on all complex tensors. Sakabe, Do\u{g}an and Walter prove, in a preprint of January 2026 accepted to FOCS 2026, that the two families coincide \cite{SDW}. So the explicit universal spectral points of complex tensors are min max entropy functionals: the minimum over changes of basis of the largest weighted sum of marginal entropies of a law on the support. The inner maximum is a maximum entropy problem with the support as constraint, which is the kinship with Jaynes's principle \cite{Jay}; the outer minimum has no Jaynes counterpart, the objective is a weighted sum of marginal entropies and not a joint entropy, and Jaynes's principle selects a law while these functionals use the maximal value. We use ``Jaynes'' as an analogy only; no Bayesian updating is involved.
+
+The geometric tensor functional of \cite{OAI} is not in this family by construction. It is obtained from \cite{ACH} by compactness, and the manuscript gives closed forms only for special tensors: $\ell \log r$ for a wire of length $\ell$, and half the perimeter of the convex hull times $\log q$ for a shared label. On wires the spectral points $\exp(H/W(S))$ induce the Euclidean metric divided by $W(S)$, while every support or quantum functional induces a metric of the form $\theta_i + \theta_j$; on four or more pairwise distinct points of the plane the two are incompatible (Proposition~\ref{prop:four}), and on three points they agree (Theorem~\ref{thm:three}). Whether $H$ can be written as an entropy maximisation over placements is the question of Section~\ref{sec:explicit}.
+
+\subsection{Why entropy: the method of types}
+
+A spectral point governs the $n$th tensor power as $n \to \infty$, and Strassen's spectral theorem says that $t$ is an asymptotic restriction of $s$ if and only if $\varphi(t) \le \varphi(s)$ for every spectral point $\varphi$ \cite{Str88}. In fixed bases the support of $t^{\otimes n}$ is $\mathrm{supp}(t)^n$, which splits into type classes invariant under the permutations of the factors, and a type class of type $P$ has size $\exp(n\mathcal H(P) + O(\log n))$. Counting types gives the upper bounds for the support functionals, and restriction to type classes (combinatorial degeneration) gives the lower bounds; local linear maps in general do not preserve type classes. For the quantum functionals the counterpart is Schur and Weyl duality: the isotypic components of $t^{\otimes n}$ are labelled by Young diagrams $\lambda$ with $\lambda/n$ near the moment polytope, their dimensions grow like $\exp(n \mathcal H(\lambda/n))$, and spectrum estimation supplies the probabilistic input. So the entropies in the explicit points come from counting. The probability that an independent sample with law $\mu$ has empirical law in a set $\Gamma$ is $e^{-n \inf_{P \in \Gamma} \KL(P \| \mu) + o(n)}$ for sets $\Gamma$ whose interior and closure give the same infimum, which is Sanov's theorem \cite{DZ}. In the same language, and as a reading, the tags of the tensor proof are certificates that at each prime $p$ of the window the type of the output sequence is constrained by $z^p \equiv z \pmod p$, each constraint worth $d_p \log p$; the window sum over $m$ tags is the total constraint, and the zero makes it exceed the budget. The logarithms of the support functionals are values of Laplace principles, maxima over attainable types of the exponential growth rate $\theta \cdot \mathcal H$ of type classes; a rate function in the sense of large deviations would be the deficit from that maximum. Strassen's theorem, and its generalisation by Fritz \cite{Fritz}, is a representation theorem for preordered semirings, a Positivstellensatz in Fritz's title, proved by separation, in which the asymptotic preorder is characterised by the monotone homomorphisms.
+
+\subsection{De Finetti}
+
+The parallel with de Finetti's theorem is structural only. In both theories the extreme points are the multiplicative functionals: the extreme exchangeable laws are the laws of independent and identically distributed sequences (Hewitt and Savage \cite{HS}), and the spectral points are multiplicative under tensor product as those laws are under independent composition. So the spectral points play the role of the extreme points, and a measure on spectral points plays the role of de Finetti's mixing measure; the manuscript uses such a measure, a finite nonnegative measure on spectral points whose integrated logarithms meet a family of bounds \cite[Lemma 16.3]{OAI}. Our de Finetti programme for the Riemann hypothesis \cite{PSdeF} reads the Thorin measure of the reciprocal $\Xi$ function as a de Finetti mixing measure and the hypothesis as its positivity. We do not claim that the tensor proof is a de Finetti argument, and the entropic form of the known spectral points comes from the method of types, not from this representation.
+
+\subsection{Two probabilistic steps inside the proof}\label{sec:rounding}
+
+Two steps of \cite{OAI} are probabilistic in a way the manuscript does not dwell on. One is the passage from the smoothed weight to a union of intervals \cite[\S 2.3, \S 3.4]{OAI}, a randomised rounding: one translate per short interval, drawn with the probabilities given by the weight, and with probability tending to one the excess persists across the band. It is a concentration step and not posterior sampling: there is no prior and no likelihood, and the law of the choice is fixed in advance, a sampling design. The mesh, its randomly displaced cuts and the choice of lifts are described in Section~\ref{sec:summary}. The primes are grouped so that the membership events within a group are independent; each prime carries weight $O(m^{2\xi} \log m / X)$, so Hoeffding's inequality \cite{Hoeffding63} bounds the probability of a loss $D = m^{-1+\xi}$ by $M \exp(-c_1 X/(m^2 \log^5 m))$, with $M$ the number of groups, and $X/m^2$ is of order $X^{2\delta}$. The excess before rounding is $X^{-1/2+7\delta}$ \cite[\S 3]{OAI}, not of order one. This is where the constraint $m^2 = o(X)$ appears as a concentration exponent: the needed excess exceeds the standard deviation of the randomised sum by a factor of order $X^{\delta}$ up to logarithms. Since the failure probability already tends to zero like $\exp(-X^{2\delta - o(1)})$, a better constant from importance sampling or any other estimator would not change the theorem. % NUM:A-4 B-25
+
+The other is the direct sum rule itself: by Proposition~\ref{prop:gibbs}, every value of \eqref{eq:soft} in the proof is a Gibbs maximum, and the maximiser $\pi_j \propto e^{c_j/W}$ has the form of a Gibbs posterior with uniform prior and log likelihood $c_j/W$. The proof never forms these weights; it uses the value and, mostly, the bound \eqref{eq:fold}, which is the statement that no law on $M$ summands has entropy above $\log M$.
+
+The excess per output is a deterministic statistic: under the prime excess that a zero would produce it is at most $o(1)$ for every admissible family (Theorem 5.5 of \cite{OAI}), and for one admissible family it is at least $c_0 A - o(A)$ without the prime excess (Theorem 5.6). This has the logical shape of a test that rejects with certainty, but it is not an $e$ value, since no probability law is involved; we record the analogy and nothing more.
+
+\section{An Explicit Spectral Point on Three Points, and an Obstruction Beyond}\label{sec:explicit}
+
+The preprint \cite{Geom} obtains, for every finite set $S$ of the plane, a point $F_S$ of the asymptotic spectrum of tensors with legs at $S$ whose logarithm $W(S)\log F_S$ has the Euclidean prices: the distance between the two points times $\log r$ on a wire of rank $r$, and $W(S)\log r$ on the unit tensor $\langle r\rangle$. It is obtained by compactness. This section shows that on three points a spectral point with the same prices can be written down, as a quantum functional of Christandl, Vrana and Zuiddam (whether it is $F_S$ is not claimed), and that on four or more pairwise distinct points of the plane no quantum functional or support functional, and no point obtained from these by grouping parties or by pointwise limits, has these prices.
+
+Let $x_1,x_2,x_3$ be points of the plane, $d_{ij}=|x_i-x_j|$, and let
+\[
+g_i=\tfrac12(d_{ij}+d_{ik}-d_{jk})\qquad(\{i,j,k\}=\{1,2,3\})
+\]
+be the Gromov products. They are nonnegative by the triangle inequality, and $g_1+g_2+g_3=\frac12(d_{12}+d_{13}+d_{23})=W(S)$, the half perimeter of the hull, also when the points are collinear or two coincide. Equivalently $g_i = W(S) - W(S \setminus \{x_i\})$, since $W(\{x_j,x_k\}) = d_{jk}$. For a nonzero tensor $T\in\mathbb C^{n_1}\otimes\mathbb C^{n_2}\otimes\mathbb C^{n_3}$ with leg $i$ at $x_i$, let $\mathcal O(T)$ be the set of unit vectors in the Euclidean closure of the orbit of $T$ under $GL_{n_1}\times GL_{n_2}\times GL_{n_3}$, and put
+\[
+\opH_Q(T;x)=\max_{\psi\in\mathcal O(T)}\sum_{i=1}^3g_i\,H_i(\psi),\qquad\opH_Q(0;x)=-\infty,
+\]
+with $H_i(\psi)$ the von Neumann entropy of the $i$th reduced density matrix of $\psi$, in natural logarithms. Write $c_{ij}(\psi)=\frac12(H_i+H_j-H_k)(\psi)$, half the quantum mutual information of the parties $i$ and $j$, and $r_i(T)$ for the rank of the $i$th flattening of $T$. Write $F^\theta$ for the quantum functionals and $\zeta^\theta$ for the upper support functionals, $\theta$ in the probability simplex.
+
+\begin{theorem}[An explicit spectral point on three points]\label{thm:three}
+Let $W=W(S)>0$ and $\theta=g/W$, a point of the probability simplex.
+\begin{enumerate}
+\item[\textup{(i)}] $\opH_Q(T;x)=W\log F^\theta(T)$, so $T\mapsto\exp(\opH_Q(T;x)/W)$ is a point of the asymptotic spectrum.
+\item[\textup{(ii)}] For every unit vector $\psi$, $\sum_ig_iH_i(\psi)=\sum_{i<j}d_{ij}\,c_{ij}(\psi)$ with every $c_{ij}(\psi)\ge0$.
+\item[\textup{(iii)}] $\opH_Q$ cannot increase under local linear maps, nor under a joint map on two legs at the same point; it is additive on tensor products, homogeneous of degree one and jointly convex in $x$; $|\opH_Q(T;x)-\opH_Q(T;y)|\le\sum_i|x_i-y_i|\log r_i(T)$; and it obeys the direct sum rule \eqref{eq:soft} with $W=W(S)$.
+\item[\textup{(iv)}] A wire of rank $r$ between $x_i$ and $x_j$ has value $d_{ij}\log r$; the unit tensor $\langle r\rangle$ has value $W\log r$; at the vertices of an equilateral triangle of side one, $\langle s,s,s\rangle$ has value $3\log s$. % NUM:A-14
+\item[\textup{(v)}] $\theta=g/W$ is the only $\theta$ in the simplex for which $W\log F^\theta$ takes the value $d_{ij}\log r$ on the wires of some rank $r\ge2$ between every pair.
+\item[\textup{(vi)}] If $T$ has free support $\Phi$ in some product basis, that is, no two elements of $\Phi$ differ in exactly one coordinate, then $\opH_Q(T;x)=\max_P\sum_ig_i\mathcal H(P_i)$, the maximum over probability laws $P$ on $\Phi$ with marginals $P_i$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(ii) The coefficient of $H_1$ in $\sum_{i<j}d_{ij}c_{ij}$ is $\frac12(d_{12}+d_{13}-d_{23})=g_1$, and likewise for $H_2$ and $H_3$. For a unit vector the reduced states of the parties $\{1,2\}$ and $\{3\}$ have the same nonzero spectrum (Schmidt decomposition), so $2c_{12}=H_1+H_2-H(\rho_{12})\ge0$ by subadditivity of von Neumann entropy; the other pairs follow by relabelling.
+
+(i) Since $\sum_ig_iH_i=W\sum_i\theta_iH_i$ and the maximum is attained by compactness and continuity of the spectra, $\opH_Q=W\log F^\theta$, and $F^\theta$ is monotone, multiplicative, additive and normalised \cite{CVZ}.
+
+(iii) and (iv), the elementary parts. A restriction cannot raise the value: if $T'=(A\otimes B\otimes C)T\ne0$, then after embedding both in a common space $T'$ is a limit of $(A_e\otimes B_e\otimes C_e)T$ with invertible maps, so $T'$ lies in the orbit closure of $T$ and $\mathcal O(T')\subset\mathcal O(T)$. A joint map on two legs at one point does not raise the rank of the flattening that separates them from the third leg, and on such data the value is $d\log r_3$, with $d=d_{13}=d_{23}$, by the wire computation below. By (ii), $\opH_Q(T;\cdot)$ is a supremum of the functions $\sum_{i<j}c_{ij}(\psi)|x_i-x_j|$ with nonnegative coefficients, which are convex and homogeneous in $x$; moving $x_i$ changes such a function by at most $(c_{ij}+c_{ik})|x_i-y_i|=H_i(\psi)|x_i-y_i|$, and $H_i(\psi)\le\log r_i(T)$ because flattening ranks do not increase in the orbit closure. The tensor product of optimal vectors, and the block vector $\bigoplus_j\sqrt{p_j}\psi_j$, which has $H_i=\mathcal H(p)+\sum_jp_jH_i(\psi_j)$, give the lower bounds $\opH_Q(T'\otimes T)\ge\opH_Q(T')+\opH_Q(T)$ and, by Proposition~\ref{prop:gibbs}, $\opH_Q(\bigoplus_jT_j)\ge\softw_W(\opH_Q(T_j))$. On a wire of rank $r$ between $x_i$ and $x_j$, every vector of the orbit closure has $H_k=0$ and $H_i=H_j\le\log r$, with equality after equalising the singular values, so the value is $(g_i+g_j)\log r=d_{ij}\log r$. For $\langle r\rangle$ the vector $\langle r\rangle/\sqrt r$ has all marginals $I_r/r$, and $H_i\le\log r$ always. For $\langle s,s,s\rangle$, with $g_i=\frac12$, the vector $s^{-3/2}\langle s,s,s\rangle$ has all three marginals equal to $I_{s^2}/s^2$, and $H_i\le2\log s$ always. % NUM:A-14
+
+(iii), the remaining halves. The upper bounds $\opH_Q(T'\otimes T)\le\opH_Q(T')+\opH_Q(T)$ and $\opH_Q(\bigoplus_jT_j)\le\softw_W(\opH_Q(T_j))$ are the multiplicativity and additivity of $F^\theta$ \cite{CVZ}, through (i).
+
+(v) On the wire of rank $r$ between $x_i$ and $x_j$, $F^\theta=r^{\theta_i+\theta_j}$ by the wire computation. So the condition reads $W(\theta_i+\theta_j)=d_{ij}$ for the three pairs, a linear system with the unique solution $W\theta_i=g_i$.
+
+(vi) After a change of basis the support is free in the standard basis. For a unit vector $\psi$ supported on $\Phi$, freeness makes every reduced density matrix diagonal, with the marginals of the law $|\psi_k|^2$ on its diagonal. Scaling $T$ by diagonal matrices $\mathrm{diag}(e^{u/2})\otimes\mathrm{diag}(e^{v/2})\otimes\mathrm{diag}(e^{w/2})$ and minimising the convex function $\log\sum_{k\in\Phi}|T_k|^2e^{\langle e_k,z\rangle}-\langle \mu,z\rangle$, where $e_k$ is the indicator of the three coordinates of $k$ and $\mu$ the marginal triple of a prescribed law $P$, gives vectors of $\mathcal O(T)$ whose marginal laws tend to those of $P$; a limit point has $H_i=\mathcal H(P_i)$. This gives $\ge$. Conversely $\exp(\opH_Q/W)=F^\theta\le\zeta^\theta$ on free tensors \cite{CVZ}, and $\zeta^\theta(T)$ is at most the maximum over laws on $\Phi$, by taking the identity change of basis.
+\end{proof}
+
+Items (ii), (iv) and (v), the monotonicity, the convexity, the movement bound and the lower halves of the other statements are elementary; only (i), the upper halves of additivity on tensor products and of the direct sum rule, and the upper half of (vi), rest on the theorem of Christandl, Vrana and Zuiddam \cite{CVZ}. The hypothesis of (vi) cannot be dropped: $T=e_1\otimes e_1\otimes(e_1+e_2)$ has all flattening ranks one, so $\opH_Q(T;x)=0$, while the uniform law on its support $\{(1,1,1),(1,1,2)\}$, which is not free, gives $g_3\log2$. Item (vi) answers, on three points, the question whether the functional has a maximum entropy form: on free tensors it is Jaynes's maximum of a weighted entropy of the marginals, with the Gromov products as weights. Whether the point of Theorem~\ref{thm:three} coincides with the point $F_S$ of \cite{Geom} on three points is not claimed: (v) identifies it among quantum functionals only. % NUM:A-15
+
+\begin{proposition}[Four or more points]\label{prop:four}
+Let $x_1,\dots,x_k$, $k\ge4$, be pairwise distinct points of the plane and $W=W(S)$. There is no $\theta$ in the probability simplex with $W(\theta_i+\theta_j)=d_{ij}$ for all $i<j$. Consequently no quantum functional $F^\theta$ and no support functional $\zeta^\theta$ on tensors with $k$ legs, no functional obtained from one of these by grouping the legs into blocks, and no pointwise limit of such functionals, takes the value $2^{d_{ij}/W}$ on the wire of rank two between $x_i$ and $x_j$ for every pair.
+\end{proposition}
+
+\begin{proof}
+Suppose $a_i+a_j=d_{ij}$ for all $i\ne j$. For any three indices, $a_i=\frac12(d_{ij}+d_{ik}-d_{jk})\ge0$, and every $a_i>0$: if $a_l=0$, then $x_l$ lies on the circles of the discs of three other indices, which forces three collinear centres and a second vanishing radius, so that two of the points coincide. So the discs $D_i$ of centre $x_i$ and radius $a_i$ are genuine, pairwise externally tangent, with disjoint interiors, and each segment $x_ix_j$ lies in $D_i\cup D_j$. Two segments without a common endpoint could meet only at a contact point of two discs, which would force two discs tangent to a third at the same point, and so to overlap. Joining the centres of tangent discs through their point of contact therefore draws the complete graph on the $k$ centres in the plane without crossings, so $k\le4$, since the complete graph on five vertices is not planar. For $k=4$, a drawing of the complete graph on four points with straight edges and no crossings has one point inside the triangle of the other three, say $x_4$; then $W=\frac12(d_{12}+d_{13}+d_{23})=a_1+a_2+a_3$, and $a_4>0$. Hence $\sum_ia_i>W$, and $\theta=a/W$ is not in the simplex.
+
+On the wire of rank $r$ between $x_i$ and $x_j$, both $F^\theta$ and $\zeta^\theta$ take the value $r^{\theta_i+\theta_j}$: the support of the wire in the standard basis is free, and in every basis its support contains a permutation pattern, because the wire's matrix is invertible. After grouping, the wire has value $1$ when $x_i$ and $x_j$ fall in the same block, which is not $2^{d_{ij}/W}$; so every block is a single leg, and the condition is the linear system of the previous paragraph. A pointwise limit along $\theta_n$ has a limit point $\theta$ in the simplex that solves the same system.
+\end{proof}
+
+So on four or more pairwise distinct points the spectral point of \cite{Geom} is none of the known explicit points. The functional of Theorem~\ref{thm:three} weighs single legs; the natural candidate beyond three points weighs cuts of the plane.
+
+\begin{problem}[A cut entropy functional]\label{prob:cut}
+For points $x_1,\dots,x_k$ of the plane, one leg at each, a tensor $T$, a unit vector $u(t)=(\cos t,\sin t)$ and a real $\tau$, let $U_\tau(t)=\{i:\langle x_i,u(t)\rangle>\tau\}$ and put
+\[
+\widetilde{\opH}(T;x)=\max_{\psi\in\mathcal O(T)}\frac14\int_0^{2\pi}\!\!\int_{\mathbb R}\mathcal H\big(\rho_{U_\tau(t)}(\psi)\big)\,d\tau\,dt,
+\]
+with $\rho_U(\psi)$ the reduced density matrix of $\psi$ on the legs in $U$ and $\mathcal H(\rho_\varnothing)=0$. Is $\widetilde{\opH}$ additive on tensor products, and does it obey the direct sum rule \eqref{eq:soft} with $W=W(S)$?
+\end{problem}
+
+The following properties hold. The cut $U$ receives the weight $w(U)$, one quarter of the measure of the set of $(t,\tau)$ that produce it, and $\widetilde{\opH}$ is the maximum over $\mathcal O(T)$ of the weighted sum of the entropies of the cuts. For every set $V$ of the points, the sum of the weights of the cuts that separate $V$ (meet it without containing it) is $W(V)$: for a direction $u$ the $\tau$ measure of the cuts separating $V$ is $\max_{x\in V}\langle x,u\rangle-\min_{x\in V}\langle x,u\rangle=h_V(u)+h_V(-u)$, and $\frac14\int_0^{2\pi}(h_V(u(t))+h_V(-u(t)))\,dt=\frac12\int_0^{2\pi}h_V(u(t))\,dt=W(V)$. With $V=S$ the weights sum to $W(S)$; with $V=\{x_i,x_j\}$ the cuts separating $x_i$ from $x_j$ weigh $d_{ij}$; and for $k=3$ the identity $g_i=W(S)-W(S\setminus\{x_i\})$ says that $g_i$ is the total weight of the cuts $\{x_i\}$ and $S\setminus\{x_i\}$. For $k=3$, therefore, $\widetilde{\opH}=\opH_Q$, since a pure state has $\mathcal H(\rho_U)=\mathcal H(\rho_{S\setminus U})$; equivalently, the integral over $\tau$ is $\sum_{i<j}c_{ij}|\langle x_i-x_j,u(t)\rangle|$ and $\int_0^{2\pi}|\langle y,u(t)\rangle|\,dt=4|y|$. For every $k$ a wire of rank $r$ between $x_i$ and $x_j$ has value $d_{ij}\log r$ and the unit tensor $\langle r\rangle$ has value $W(S)\log r$; $\widetilde{\opH}$ cannot increase under local linear maps; $\widetilde{\opH}(T'\otimes T)\ge\widetilde{\opH}(T')+\widetilde{\opH}(T)$; and $\widetilde{\opH}(\bigoplus_jT_j)\ge\softw_{W(S)}(\widetilde{\opH}(T_j))$. These follow as in the proof of Theorem~\ref{thm:three} (iii), (iv): from the orbit closure, the product vector, and the block vector, whose cut marginals have entropy $\mathcal H(p)+\sum_jp_j\mathcal H(\rho_U(\psi_j))$ for every cut $U$ other than $\varnothing$ and $S$, with Proposition~\ref{prop:gibbs}. The reverse inequalities are open; the argument of Christandl, Vrana and Zuiddam uses the moment map of the single legs and does not apply to cuts. If both hold, $\exp(\widetilde{\opH}/W(S))$ is an explicit spectral point with the Euclidean prices on every finite set of the plane.
+
+% PROVER RESULTS
+
+\section{The Gaussian Window}\label{sec:window}
+
+The one analytic step of the proof, Step 1 of Section~\ref{sec:proof}, is where our tools come closest to the argument, and we work out a simplified form of it here. The manuscript smooths the explicit formula with $\mathcal W = 1_{[0,b]} * N(0, cL)$, $L = \log X$, a Gaussian of variance proportional to $\log X$ convolved with an interval, and uses as the weight of the rounding the function $W_0$, the same convolution with the Gaussian truncated, renormalised \cite[\S 3.3, Lemma 3.5]{OAI}. We treat the pure Gaussian on the logarithmic scale, derive what it does, and then observe that, read as a function of the prime, the pure Gaussian weight divided by $p$ is proportional to a lognormal density, which Thorin proved to be a generalised gamma convolution in a second paper of 1977 \cite{Tho77}. The manuscript's weight $W_0$ has neither property.
+
+\begin{proposition}[The pure Gaussian window]\label{prop:window}
+Let $L = \log X$, $\sigma^2 = \kappa L$ for a constant $0 < \kappa < 4/3$, and $\varphi(y) = e^{-y^2 / (2\sigma^2)}$. For a dilation $s > 0$ write $L_s = L - \log s$. Then for $\zeta$, % NUM:A-16
+\[
+\sum_{n} \frac{\Lambda(n)}{n}\, \varphi(\log n - L_s) \;=\; \sigma \sqrt{2\pi} \;-\; \sigma \sqrt{2\pi} \sum_{\rho} e^{(\rho - 1) L_s + (\rho - 1)^2 \sigma^2 / 2} \;+\; O\bigl( s^{3/2} X^{-3/2 + 9\kappa/8} \bigr) , % NUM:A-16
+\]
+the sum over nontrivial zeros $\rho = \beta + i\gamma$, counted with multiplicity. (For $\zeta_K$ add the term $-(r_1 + r_2 - 1)\,\sigma\sqrt{2\pi}\, e^{-L_s + \sigma^2/2}$ from the zero of $\zeta_K$ at $w = 0$, which is $O(X^{-1+\kappa/2} (\log X)^{1/2})$ for bounded $s$, and let the bound for $\zeta_K'/\zeta_K$ on the line of integration depend on the degree and the discriminant.) A zero contributes with modulus $\sigma \sqrt{2\pi}\, (X/s)^{\beta - 1} e^{((\beta-1)^2 - \gamma^2) \sigma^2 / 2} = \sigma\sqrt{2\pi}\, X^{f_\rho + o(1)}$ for bounded $s$, where % NUM:A-16
+\[
+f_\rho \;=\; (\beta - 1) + \tfrac{\kappa}{2}\bigl( (1-\beta)^2 - \gamma^2 \bigr) . % NUM:A-16
+\]
+For $\kappa$ outside a countable set the maximum of $f_\rho$ over the zeros is attained by one zero and its conjugate, all other zeros contribute a smaller power of $X$, and that pair contributes, for a simple zero,
+\[
+- 2 \sigma \sqrt{2\pi}\, (X/s)^{\beta - 1} e^{((\beta-1)^2 - \gamma^2)\sigma^2/2} \cos\bigl( \gamma L_s - \gamma (1 - \beta) \sigma^2 \bigr) , % NUM:A-16
+\]
+which oscillates in $\log s$ with frequency $\gamma$ and has relative amplitude $2 (X/s)^{\beta - 1} X^{\kappa((1-\beta)^2 - \gamma^2)/2}$ against the main term; it raises the prime sum where the cosine is negative. A zero of multiplicity $\mu$ contributes $\mu$ times as much. % NUM:A-16
+\end{proposition}
+
+\begin{proof}
+Put $g(y) = \varphi(y - L_s) e^{-y}$, so the left side is $\sum_n \Lambda(n) g(\log n)$. Its transform $\hat g(w) = \int g(y) e^{wy}\, dy = \int \varphi(y - L_s) e^{(w-1)y}\, dy = \sigma\sqrt{2\pi}\, e^{(w-1) L_s + (w-1)^2 \sigma^2/2}$ is entire, and $\sum_n \Lambda(n) g(\log n) = \frac{1}{2\pi i} \int_{(2)} \bigl( -\tfrac{\zeta'}{\zeta}(w) \bigr) \hat g(w)\, dw$. Shift the contour to $\Re w = -\tfrac12$. This crosses the pole at $w = 1$, with residue $\hat g(1) = \sigma\sqrt{2\pi}$, and the nontrivial zeros, each contributing $-\hat g(\rho)$; the zero sum converges absolutely because $|\hat g(\rho)| \le \sigma\sqrt{2\pi}\, e^{(\beta - 1)L_s + \sigma^2/2} e^{-\gamma^2 \sigma^2/2}$. For $\zeta$ no trivial zero is crossed, since $\zeta(0) = -\tfrac12 \ne 0$. On $\Re w = -\tfrac12$ the functional equation gives $\zeta'/\zeta(-\tfrac12 + it) = O(\log(|t| + 2))$ and $|\hat g(-\tfrac12 + it)| = \sigma\sqrt{2\pi}\, e^{-\frac32 L_s + \frac98 \sigma^2} e^{-t^2 \sigma^2/2}$, so the remaining integral is $O\bigl( s^{3/2} X^{-3/2 + 9\kappa/8} \bigr)$, which tends to zero for $\kappa < 4/3$. For bounded $s$ the modulus of $\hat g(\rho)$ is $\sigma\sqrt{2\pi} X^{f_\rho + o(1)}$; since $f_\rho \to -\infty$ as $|\gamma| \to \infty$ the maximum over zeros is attained, and two zeros with different pairs $(\beta, |\gamma|)$ give equal values of $f_\rho$ for at most one $\kappa$, so outside a countable set of $\kappa$ the maximiser is a single conjugate pair, as in \cite[\S 3.3]{OAI}. For the pair, add the terms for $\rho$ and $\bar\rho$ and take real parts. % NUM:A-16
+\end{proof}
+
+Three consequences for Step 1. One is what the Gaussian does to the zeros. The factor $e^{(\rho-1)^2\sigma^2/2}$ is what a forward heat flow for time $\sigma^2/2$ in the variable $L_s$ does to the zero side of the explicit formula: each zero keeps its place and its term is damped, by $e^{-\gamma^2\sigma^2/2}$ in modulus up to the factor $e^{(1-\beta)^2\sigma^2/2}$. No zero moves; this is neither the de Bruijn and Newman flow, which deforms $\Xi$ itself and moves its zeros, nor a backward heat equation. The zero that survives is the one maximising $f_\rho$, which trades $\beta$ against $\gamma$, not necessarily the lowest. Another is that the relative amplitude of the pair is $X^{f_\rho}$, not $(X/s)^{\beta-1}$ alone. The manuscript takes $10\delta < \beta - 1/2$ and the constant $c$ of its variance small enough that $f_\rho > -1/2 + 9\delta$, which yields the excess $X^{-1/2+7\delta}$ of its Lemma 3.5; the loss $m^{-1+\xi}$ of the rounding step is a smaller power of $X$. A third is that the oscillation in $\log s$ with frequency $\gamma$ is why each component of the band $\mathcal B$ has logarithmic length of order one: the cosine factor of the excess is at least one half on a third of each period $2\pi/\gamma$, and the manuscript keeps the components of that superlevel set; the band itself has of order $\log m$ components \cite[Definition 3.2]{OAI}. This is the structure the randomised rounding then converts to intervals. % NUM:A-17
+
+\begin{remark}[Thorin's lognormal]
+In the variable $p$ rather than $\log p$, the pure Gaussian window $\varphi(\log p - L_s)$ of Proposition~\ref{prop:window}, multiplied by the factor $1/p$ present in $d_p$ up to $1 - 1/p$, is $\sigma\sqrt{2\pi}$ times the density of the lognormal law with parameters $(L_s, \sigma^2)$. Thorin introduced generalised gamma convolutions in 1977 and in a second paper of the same year proved that the lognormal law is one \cite{Tho77}; Bondesson's book proves it through hyperbolic complete monotonicity \cite{Bon92}. The window of the manuscript is not this one: it is a Gaussian convolved with an interval of length $b$, which in the variable $p$ is a uniform mixture of lognormal laws, and the weight $W_0$ used in the rounding is that convolution with the Gaussian truncated, which has bounded support and is therefore not infinitely divisible, hence not a generalised gamma convolution. The proof uses neither fact. We record the lognormal as an analogy with the Thorin programme, not as an identity.
+\end{remark}
+
+\begin{remark}[What a Thorin version of Step 1 would be]
+The rounding step discards the smooth weight for a union of intervals so that the tags of Step 3 can be placed at individual primes. A version that kept the weight would need tags with fractional multiplicity $\varphi(\log p - L_s)$ at each prime, which the integer construction of Step 4 does not obviously allow. If it did, the excess would not pass through the rounding step; but the manuscript's rounding loses only $m^{-1+\xi}$, far below its excess $X^{-1/2+7\delta}$, so the rounding is not what limits $\xi$: the binding constraint is the archimedean expense of \cite[Lemma 12.1]{OAI} (Section~\ref{sec:improve}). % NUM:A-13
+\end{remark}
+
+\section{Generalised Gamma Convolutions and Other Dualities}\label{sec:dual}
+
+Three questions arise from the reading so far, and this section answers them in turn: how the tensor proof relates to generalised gamma convolutions, which other dualities it instantiates, and whether its bounds are those of the method of types or of moderate deviations.
+
+\subsection{Generalised gamma convolutions}
+
+A generalised gamma convolution (GGC) is a weak limit of finite convolutions of gamma laws; equivalently a law on $[0,\infty)$ whose Laplace transform is
+\begin{equation}\label{eq:ggc}
+\E\, e^{-s Y} \;=\; \exp\Bigl( -a_0 s - \int_0^{\infty} \log\bigl(1 + s/z\bigr)\, U(dz) \Bigr) ,
+\end{equation}
+with $a_0 \ge 0$ and $U \ge 0$ a measure on $(0,\infty)$, the Thorin measure, with $\int_{(0,1]} |\log z|\, U(dz) < \infty$ and $\int_{(1,\infty)} z^{-1}\, U(dz) < \infty$ \cite{Tho77, Bon92}. Our programme reads the reciprocal $\Xi$ function as a Laplace transform of this form and the Riemann hypothesis as $U \ge 0$ \cite{PSbook, PSdeF}. The tensor proof uses \eqref{eq:ggc} at no step; there are three points of comparison, of unequal depth.
+
+To begin, and only as an analogy. The pure Gaussian window of Proposition~\ref{prop:window}, our simplification, is in the variable $p$, with the factor $1/p$, a multiple of a lognormal density, and the lognormal law is a GGC by a theorem of Thorin \cite{Tho77}. No window or weight that \cite{OAI} uses is a GGC, in the variable $\log p$ or in $p$. The smoothing $\mathbf 1_{[0,b]} * N(0, c\log X)$ of \cite[Lemma 3.5]{OAI} is, in the variable $p$, a uniform mixture of lognormal laws, to which Thorin's theorem does not apply; the weight $W_0$ that the manuscript uses, the same convolution with the Gaussian truncated and renormalised, and the union of intervals produced by the rounding have bounded support, so they are not infinitely divisible. So there is no GGC window in the proof.
+
+Second, and structurally: both the pressure and the Thorin representation are logarithms of Laplace transforms of positive measures. In its log sum exp form the pressure of Proposition~\ref{prop:pressure} is $\frac1n \log \sum_k w_k e^{uk}$, and $\frac1n\bigl(\log \sum_k w_k e^{uk} - \log \sum_k w_k\bigr)$ is $1/n$ times the cumulant generating function of the exponent law $w_k / \sum_j w_j$; the Thorin exponent $-\int \log(1 + s/z)\, U(dz)$ is the cumulant generating function of a GGC. The difference is the class. The exponent law in the proof is binomial, through $\binom{\ell}{k} z^k$, and the binomial law has bounded support and so is not infinitely divisible. Equivalently, Bondesson characterises GGC by $-\frac{d}{ds} \log \E\, e^{-sY}$ being a Stieltjes function of $s$; for the binomial exponent law with $z = 1$ this is $\ell e^{-s}/(1 + e^{-s})$, which has poles at $s = i\pi(2k+1)$ and so is not. The tensor side of the proof lives in the exponential family of a bounded discrete law, and the GGC structure, where our programme uses it, lives on the analytic side. The proof needs integer multiplicities, tags at individual primes and integer exponents, and the discrete analogue of the GGC class, Bondesson's generalised negative binomial convolutions, is not where binomial coefficients live.
+
+Third, as a question. The Legendre transform takes a cumulant generating function, which vanishes at $0$, to a nonnegative rate. If a continuous version of the exponent law were a GGC with drift $a_0$, its cumulant generating function would be $\Lambda(u) = a_0 u - \int \log(1 - u/z)\, U(dz)$ for $u < \inf \operatorname{supp} U$, and its rate would be explicit through the Thorin measure,
+\[
+\Lambda^*(x) \;=\; \sup_{u < \inf \operatorname{supp} U} \Bigl\{ u(x - a_0) + \int \log(1 - u/z)\, U(dz) \Bigr\} .
+\]
+We know no version of the tensor argument with a continuous exponent law, so this is the only place where the GGC class could enter the tensor side, and it does not at present.
+
+\subsection{Other dualities in the proof}
+
+The reading of Sections~\ref{sec:free} to \ref{sec:md} used one duality, Legendre between a convex function and its conjugate. Several more can be named.
+
+\begin{enumerate}
+\item Legendre and Fenchel. The pressure against its conjugate (Proposition~\ref{prop:pressure}); and, on the geometric side, the support function $h_S(P) = \max_{x \in S} x \cdot P$ is the Legendre transform of the indicator of the convex hull of $S$. The manuscript's momentum $P$ lives in the dual plane for this reason, and the width $W(S) = \int h_S\, d\mu$ is an average of a Legendre transform.
+\item Lagrangian duality. The tags read as dual variables. A tag at $p$ certifies that the score can be lowered by $d_p \log p$ per power, and the pressure is a supremum of a linear score over groups. In this reading Theorem 5.5 of \cite{OAI} is weak duality and Theorem 5.6 exhibits a primal feasible point of large value.
+\item Gibbs and Jaynes. Free energy against entropy (Proposition~\ref{prop:gibbs}); the partition function $e^{H/W}$ against the Gibbs law $\pi_j \propto e^{c_j/W}$.
+\item Esscher. In a log sum exp form of the pressure the tilt $u$ would be an Esscher transform of the exponent law and the derivative of the pressure the mean under the tilt. The manuscript works with the maximum, where the weights are subgradient coefficients of a maximum of affine functions and there is no tilted law.
+\item Laplace and Bernstein. A spectral point is a monotone, normalised function, additive under direct sum and multiplicative under tensor product, a monotone character of the semiring, and Strassen's theorem and Fritz's Positivstellensatz \cite{Fritz} say that the asymptotic preorder is determined by these characters, as Bernstein's theorem says that a completely monotone function is determined by the positive measure of which it is the Laplace transform.
+\item De Finetti and Choquet. Mixing measure against product extremes (Section~\ref{sec:bayes}); spectral points play the part of the extreme points.
+\item Pontryagin and Plancherel. The explicit formula, primes against zeros, is Fourier duality on the multiplicative group. The Fourier transform of a Gaussian of variance $\sigma^2$ is a Gaussian of variance $1/\sigma^2$, which is why Proposition~\ref{prop:window} has a Gaussian on both sides.
+\item Wald. For a random walk with cumulant generating function $\Lambda$, $\E \exp(\theta S_{\tau} - \tau \Lambda(\theta)) = 1$ at a stopping time $\tau$ under integrability conditions (for instance $\tau$ bounded), which converts a tilt into a hitting time. Our hitting time route to the one sided Chebyshev bound \cite{PSbook} uses this duality; the tensor proof does not.
+\end{enumerate}
+Item 3 and the geometric half of item 1 are exact identities; for the pressure, item 1 is exact as convex conjugacy of the maximum form. Item 4 is a reading, since the manuscript works with the maximum (Proposition~\ref{prop:pressure}). Item 2 is a reading we have not made precise: it would require writing the pressure problem as a linear programme over groups and identifying the tags with a dual feasible solution. Items 5 to 8 are context.
+
+\subsection{Types, or moderate deviations?}
+
+Are the bounds in the proof those of the method of types, which are large deviation bounds, or moderate deviation bounds? The tensor side uses the method of types and the prime side uses moderate deviations, and the multiplicity $m$ is where they meet.
+
+On the tensor side, the inequality $kr \le \log\binom{\ell}{k} \le k \log(e\ell/k)$ of \cite[\S 2.6]{OAI} follows from the type class bound $\binom{\ell}{k} \le e^{\ell h(k/\ell)}$, with $h$ the binary entropy in nats, and $\ell h(x) \le \ell x \log(e/x) = k \log(e\ell/k)$ at $x = k/\ell$, since $-(1-x)\log(1-x) \le x$; so the manuscript's bound follows from the type class estimate. The conclusion $k/\ell \le e^{1-r}$ has the shape of a Chernoff bound: the fraction of the degree on one output is a type, the entropy of the type pays for it, and a saving of $r = m^{\xi}/2 \to \infty$ per unit exponent cannot be paid. The step itself is a deterministic counting bound. % NUM:B-25
+
+On the prime side, Theorem 3.1 of \cite{OAI} and Proposition~\ref{prop:md} concern an excess of relative size $X^{-1/2+\delta}$ on a count of order $X$, which in Cram\'er's model \cite{Cramer36} is a moderate deviation, with Gaussian rate of order $X^{2\delta}$. The constraint $m^2 = o(X)$ appears in the manuscript as a deterministic budget of the height estimate and as the exponent $X/(m^2 \log^5 m)$ of Hoeffding's inequality in the rounding step \cite[\S 3.4]{OAI}, and $m^2/X = X^{-2\delta}$ is the reciprocal of that Gaussian rate. The exponent $1/2$ is decided by balancing the two sides: the multiplicity converts a relative excess $m^{-1+\xi}$ on the prime side into a gain $m^{\xi} \to \infty$ on the tensor side. % NUM:B-25
+
+\section{Relation to Our Programme}\label{sec:ours}
+
+We have been asked whether the tensor proof improves our approach to the Riemann hypothesis. The short answer is that it neither uses our method nor supplies the input of our proof. The Riemann hypothesis and the generalised Riemann hypothesis for Dirichlet $L$ functions have a proof by Alp\"oge and Claude, formally verified in Lean 4 and not refereed \cite{Alp26}. OpenAI's preprint, released on 12 December 2026 in an edition dated 11 December, has a Lean formalisation and has not been refereed \cite{OAI}. Our own proof paper \cite{PSshort} is a proof of the Riemann hypothesis relative to one cited input, and that route remains open in the sense that its input is cited, not proved. Two tables at the end of the section set the two 2026 proofs side by side and collect the correspondences used in this paper.
+
+\subsection{Our input}
+
+Fix $q_0 = 18480$, $\varphi = \varphi(q_0)$, and let $d$ be a prime with $d \equiv 9239 \pmod{q_0}$. % NUM:B-26
+Let $\chi_d$ be the quadratic character of $\Q(\sqrt{-d})$ and put
+\[
+\lambda_d(n) \;=\; \mathbf 1\{n \equiv 1 \bmod q_0\}\, \Lambda(n)\, \bigl(1 - \chi_d(n)\bigr) \;\ge\; 0 ,
+\]
+so that on primes $\lambda_d(p) = 2\log p$ when $p \equiv 1 \pmod{q_0}$ is inert in $\Q(\sqrt{-d})$, and $0$ otherwise. The remainder is
+\[
+R_d(x) \;=\; \sum_{n \le x} \lambda_d(n) \Bigl( \frac1n - \frac1x \Bigr) - \frac{\log x}{\varphi} - c_d ,
+\]
+with $c_d$ the constant for which $R_d(x) \to 0$ as $x \to \infty$; it exists by the prime number theorem for the Dirichlet characters modulo $q_0$ and their twists by $\chi_d$, and the proof below identifies it. For $k \ge 0$ the Ces\`aro means are $R_d^{(k)}(x) = \E\, R_d(x V_k)$, with $V_0 = 1$ and, for $k \ge 1$, $V_k$ a random variable on $(0,1)$ with density $k(1-v)^{k-1}$.
+
+The input of \cite{PSshort}, which we write $(\mathrm D_{1/2})$, is an existence statement and not a numerical bound: for every prime $d \equiv 9239 \pmod{18480}$ and every large $x$ there are admissible data at scale $x$ carrying values of a chain of theta lifts of length at least $x^{1/2}$ up to a power of $\log x$, with a size bound and an integrality bound. % NUM:B-26
+From it \cite{PSshort} derives the inequality (E): there is a set of primes $d$ in the class, with $X^{1-o(1)}$ elements up to $X$ (so not a thin set), such that for every such $d$ and every $\epsilon > 0$ there are an integer $k \ge 0$ and a set of $x$ meeting every interval $[y, y + \sqrt y]$ for large $y$, on which $R_d^{(k)}(x) \le x^{-1/2+\epsilon}$. The weak form of the deduction in \cite{PSshort}, for the half plane $\Re w > 1 - \eta$, needs $X^{3\eta/(1+\eta) - o(1)}$ twists, which is a thin set exactly when $\eta < 1/2$; for the Riemann hypothesis, $\eta = 1/2$, it is $X^{1-o(1)}$. So (E) bounds Ces\`aro means of the twisted remainder from above. The deduction of the Riemann hypothesis from (E) is Landau's theorem with a density theorem \cite{PSshort, PSbook}. % NUM:B-26
+
+\subsection{Does the preprint supply it? No}
+
+The preprint contains no theta lifts and no admissible data, so no statement of it supplies $(\mathrm D_{1/2})$. Its unconditional content, Parts II to VI, is that the excess of its Lemma 3.3 cannot persist: a weighted count of primes in one Frobenius class is bounded from above at some dilation of each band, at arbitrarily large $X$. Its bound (3.1) for every window is stated under the Riemann hypothesis for $\zeta_K$ \cite[Theorem 3.1]{OAI}. The prime sums of the two sides are close: for each $d$, $\sum_{n \le x} \lambda_d(n)/n$ is a weighted count over one Frobenius class of $\Q(\zeta_{q_0}, \sqrt{-d})/\Q$, of the kind the preprint counts, so a Frobenius class can encode our twist. The difference is the sign, and the following identity makes it precise.
+
+\begin{proposition}[The sign of a window bound]\label{prop:sign}
+For $t \ge 1$ the limit
+\[
+T_d(t) \;=\; \lim_{Y \to \infty} \Bigl( \sum_{t < n \le Y} \frac{\lambda_d(n)}{n} - \frac{1}{\varphi} \log \frac{Y}{t} \Bigr)
+\]
+exists, and for $x \ge 1$
+\[
+R_d(x) \;=\; -\frac1x \int_1^x T_d(t)\, dt - \frac{c_d}{x} .
+\]
+\end{proposition}
+
+\begin{proof}
+Put $S(t) = \sum_{n \le t} \lambda_d(n)/n$. By the prime number theorem for the characters modulo $q_0$ and their twists by $\chi_d$, $S(t) - (\log t)/\varphi$ has a finite limit $\ell_d$ as $t \to \infty$. Put $M(t) = S(t) - (\log t)/\varphi - c_d - 1/\varphi$. Partial summation gives $\sum_{n \le x} \lambda_d(n) = x S(x) - \int_1^x S(t)\, dt$, so $\sum_{n \le x} \lambda_d(n) \bigl(\frac1n - \frac1x\bigr) = \frac1x \int_1^x S(t)\, dt$. Since $\frac1x \int_1^x \bigl((\log t)/\varphi + c_d + 1/\varphi\bigr)\, dt = (\log x)/\varphi + c_d - c_d/x$, the definition of $R_d$ gives
+\[
+R_d(x) \;=\; \frac1x \int_1^x M(t)\, dt - \frac{c_d}{x} .
+\]
+Now $M(t) \to \ell_d - c_d - 1/\varphi$, so $R_d(x)$ tends to the same limit; since $R_d(x) \to 0$, this identifies $c_d = \ell_d - 1/\varphi$ and gives $M(t) \to 0$. For $Y > t$, $M(Y) - M(t) = \sum_{t < n \le Y} \lambda_d(n)/n - \frac1\varphi \log(Y/t)$, so the limit $T_d(t)$ exists and equals $\lim_{Y \to \infty} M(Y) - M(t) = -M(t)$. Substituting $M = -T_d$ gives the identity.
+\end{proof}
+
+$T_d(t)$ is the total excess, beyond $t$, of the weighted inert count over its mean. Upper bounds for the count in windows, valid for all windows beyond $t$ with a summable error, would bound $T_d(t)$ from above and so $R_d(x)$ from below, and the Ces\`aro means $R_d^{(k)}(x)$ with them, since these are averages of $R_d$ with positive weights. The inequality (E) bounds $R_d^{(k)}$ from above, so it needs lower bounds for the window counts, which the tensor argument does not state, and we know no way to pass from the one to the other except through the location of the zeros.
+
+The main theorem of the preprint does give (E): it contains the Riemann hypothesis for the Dirichlet $L$ functions concerned, from which (E) follows by the explicit formula \cite{PSbook}. In the same way it gives a lattice reformulation of $(\mathrm D_{1/2})$ with the lattice and the family free, which is equivalent to (E); it gives no family of theta lift values. As a source of input for a proof of the Riemann hypothesis this is redundant, since the main theorem already contains the hypothesis.
+
+\subsection{What it gives}
+
+What the tensor proof gives our programme is narrower, and we state it exactly. It creates multiplicity in a proof of a Riemann hypothesis from the Frobenius at an auxiliary prime $q$, through digits $b$ with $b^m \equiv b \pmod q$ for $m$ a power of $q$, without theta lifts; the manuscript reports \cite[\S 1.1]{OAI} that Alp\"oge's announcement suggests viewing the chain of theta lifts as analogous to multiplicity in Stepanov's method. It gives Theorem 3.1, which places the Riemann hypothesis for $\zeta_K$ within a factor $X^{\delta}$, for every small $\delta$, of the fluctuation scale of the prime counts over one Frobenius class, a reading we make in Cram\'er's model (Proposition~\ref{prop:md}); the manuscript also proves the converse, by averaging over dilations \cite[\S 3.5]{OAI}, and Proposition~\ref{prop:converse} is a pointwise variant of that direction for windows made of boundedly many intervals. And it gives, in the Vandermonde of Section~\ref{sec:summary}, Chebyshev's argument at the law of large numbers scale, Mertens's bound by a determinant against divisibility, together with the manuscript's account of why a single determinant cannot reach the square root scale and why a placed tensor replaces it. Whether a construction of this kind can produce data of the kind that $(\mathrm D_{1/2})$ asks for, a named family carrying the lattice inequality, is a question we do not answer.
+
+\subsection{Does it improve our method?}
+
+It does not use our method. The manuscript contains no Thorin measure, no generalised gamma convolution and no mixing measure. Its smoothing of the explicit formula is a Gaussian on the logarithmic scale, a heat kernel in the variable $\log p$ that multiplies the term of each zero by a fixed nonvanishing factor and moves no zero; it is used to isolate one pair of zeros and then replaced by intervals. As Section~\ref{sec:dual} shows, no weight it uses is a generalised gamma convolution. The positivity of our route, Landau's theorem with signed residues, works with bounds of the other sign, and the two meet only through the location of the zeros. The de Finetti parallel of Section~\ref{sec:bayes} is structural, and the randomised rounding is a concentration estimate (Section~\ref{sec:rounding}). The free energy, pressure and moderate deviation readings of this paper are readings of \cite{OAI}, not improvements of \cite{PSdeF}.
+
+Our own deduction remains a proof of the Riemann hypothesis relative to the one cited input $(\mathrm D_{1/2})$, which we take from Alp\"oge's construction; \cite{PSshort} proves the parts of $(\mathrm D_{1/2})$ listed in its List A and takes the items of its List B from that construction. Where our tools might meet the tensor argument is its effectivity and the explicit form of the functional $H$, the subject of Section~\ref{sec:explicit}.
+
+\subsection{The two proofs side by side}
+
+\begin{center}
+\small
+\begin{tabular}{p{3.1cm}p{5.4cm}p{5.6cm}}
+\toprule
+ & Alp\"oge, note of 20 November 2026 & OpenAI, edition of 11 December 2026, released 12 December \\
+\midrule
+Scope & RH for $\zeta$ and GRH for Dirichlet $L$ functions & ERH for $\zeta_K$; Hecke characters of finite order; Artin $L$ functions (zeros and poles in the strip; holomorphy not proved) \\
+Model & theta lifts on unitary groups, Hecke chains & Stepanov's method over $\Z$ in Bombieri's form, with placed tensors \\
+Source of multiplicity & chain of theta lifts & Frobenius at an auxiliary prime $q$, $b^m \equiv b \pmod q$ \\
+Scale & chain of length about $\sqrt x$ & $m \asymp X^{1/2 - \delta}$, $n m^{2+60\xi} = o(nX)$ \\ % NUM:B-25
+Smoothing & not compared here & Gaussian on the log scale, truncated, then randomised rounding \\
+Compactness & none that we know of & existence of $H$ over $\overline{\Q}$ by restriction and compactness \\
+Formalisation & Lean 4, developed with Claude; formally verified, not refereed & Lean; main theorem and corollary formalised, quantitative bounds weakened \cite{Eto}; not refereed \\
+Relation to our input $(\mathrm D_{1/2})$ & its source (\cite{PSshort} proves the parts in its List A) & does not supply it: no admissible data, no theta lifts; its unconditional window bound has the other sign; (E) only through its main theorem \\
+Uses Thorin or GGC & no & no; no weight it uses is a GGC \\
+Effective & not examined here & not as written; no threshold explicit; $\log_{10} X_0$ at least about $8.7 \times 10^6$ with $q = 1009$, $d = 1$ and $\delta$ close to $10^{-3}$ on one heuristic comparison, and the threshold depends on the zero \\ % NUM:Q-1 Q-5
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Dictionary}
+
+For reference, the correspondences this paper uses, with the section where each is justified and whether it is a theorem (T) or a reading (R).
+
+\begin{center}
+\small
+\begin{tabular}{p{4.0cm}p{5.0cm}p{3.4cm}c}
+\toprule
+tensor proof & probability & where & status \\
+\midrule
+direct sum rule $\softw_W$ & $W \log Z$, minus a free energy; Gibbs variational principle & Prop.~\ref{prop:gibbs} & T \\
+width $W(S)$ & temperature & \S\ref{sec:free} & R \\
+spectral point $e^{H/W}$ & partition function & Prop.~\ref{prop:spec} & T \\
+support functional $\zeta^{\theta}$ & minimum over bases of a maximum entropy (a Jaynes functional) & \eqref{eq:support}, \cite{Str91, SDW} & T \\
+pressure & supremum of affine functions, slope the exponent per copy (envelope) & Prop.~\ref{prop:pressure} & T \\
+pressure, momentum & exponential tilt & Prop.~\ref{prop:pressure} & R \\
+$k/\ell \le e^{1-r}$ & counting bound of Chernoff shape & \S\ref{sec:ld} & T \\
+tensor powers, restriction & method of types & \S\ref{sec:bayes} & R \\
+spectral theorem & de Finetti, Hewitt and Savage (structural) & \S\ref{sec:bayes} & R \\
+$m \asymp X^{1/2-\delta}$, $m^2 = o(X)$ & below the fluctuation scale; deterministic budget & Prop.~\ref{prop:md} & R \\ % NUM:B-25
+Theorem 3.1 & equivalence of the hypothesis with a window bound & Props.~\ref{prop:md}, \ref{prop:converse}, \cite{OAI} & T \\
+Theorem 3.1 & a zero as a moderate deviation in Cram\'er's model & Prop.~\ref{prop:md} & R \\
+Theorem 3.1 with $m = X^{a}$ and $\xi$ fixed & excess met by fluctuations in Cram\'er's model exactly when $a \ge 1/2$ & Prop.~\ref{prop:cramer} & T \\ % NUM:C-1
+pure Gaussian window & heat kernel on the test function; lognormal in $p$, a GGC (not a weight of \cite{OAI}) & Prop.~\ref{prop:window} & T \\
+randomised rounding & concentration (Hoeffding) & \S\ref{sec:rounding} & T \\
+$e(T)$ bounds & a deterministic test; no $e$ value & \S\ref{sec:bayes} & R \\
+window bound against (E) & opposite signs & Prop.~\ref{prop:sign} & T \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Improving the OpenAI Proof}\label{sec:improve}
+
+From the concrete to the conjectural: for each item, the claim, what it rests on, what it would change, and its status. The theorem itself is not in question; everything here concerns constants, effectivity, explicitness and scope. Throughout this section and the next, $d = [K:\Q]$ with $K$ Galois over $\Q$ (not the prime of Section~\ref{sec:ours}).
+
+\subsection{What the threshold depends on}
+
+The manuscript's contradiction is between its Theorems 5.5 and 5.6. In the paragraph after the proof of its main theorem, the $A$ extra digits are accommodated by the $o(\log m)$ allowance of the height bound, and the surplus $m^{\xi}$ must dominate that allowance; in the manuscript's normalisation this gives the heuristic necessary condition
+\begin{equation}\label{eq:thr}
+A\, \frac{\log q}{d} \;<\; m^{\xi} .
+\end{equation}
+This inequality is not a step of the manuscript. The manuscript has further thresholds in $X$, in its Lemma 3.5 and Section 3.4, which depend on the hypothetical zero, and in its Theorem 5.6, none of them quantified. The scale $X_0 = m_0^{1/(1/2 - \delta)}$, with $m_0$ the solution of $\xi \log m = \log(A(m) (\log q)/d)$, is therefore, on this heuristic, a lower bound for any threshold, not the threshold. Three parameters enter: the digit count $A$, the margin $\xi$ and the auxiliary prime $q$. The manuscript requires $0 < \delta < 10^{-3}$ and $10\delta < \beta - \tfrac12$, with $\xi = \delta/1000$ and $A = \lfloor \sqrt{\log m} \rfloor$. % NUM:B-25
+No threshold of the argument is explicit (Open Problem~\ref{op:effective}). We take as reference value $q = 1009$, the least prime allowed by the working hypothesis $q \ge 1000$ of the proof of \cite[Theorem 20.1]{OAI} (a larger $q$ only raises the heuristic threshold); $q = 5$ need not be admissible. At $\delta$ close to $10^{-3}$, $q = 1009$ and $d = 1$, \eqref{eq:thr} first holds at $\log m \approx 9.99 \times 10^6$, that is $\log_{10} X_0 \approx 8.70 \times 10^6$, for the manuscript's margin $\xi = \delta/1000$, and smaller $\delta$ gives larger values. % NUM:Q-1 Q-5
+The remainder of the section is organised around these three parameters and then around the structural questions.
+
+\subsection{\texorpdfstring{The digit count $A$}{The digit count A}}
+
+\begin{remark}[A smaller digit count]\label{prop:A}
+Suppose Theorem 5.6 of \cite{OAI} held in the form $e(T) \ge c_0 A - r(A)$ with $r(A) = o(A)$ for every sequence $A = A(m) \to \infty$ with $A \le \sqrt{\log m}$. Then \eqref{eq:thr} could be used with $A = \lfloor \log\log m \rfloor$, which on the heuristic above, at $q = 1009$, $d = 1$ and $\delta$ close to $10^{-3}$, lowers $\log_{10} X_0$ by a factor of about two. % NUM:Q-7
+The hypothesis is a strengthening of Theorem 5.6, which fixes $A = \lfloor \sqrt{\log m} \rfloor$, and we have not checked that the other uses of $A$ in the manuscript impose only upper bounds on it. Moreover the lower bound $c_0 A$, with $c_0 = \Delta \log q / 100$ and $\Delta = \frac12 \int_2^3 (1+t^2)^{-3/2}\, dt \approx 0.027128$ \cite[Theorem 5.6]{OAI}, must also exceed the error terms of Theorems 5.5 and 5.6; for $q = 1009$, $c_0 \approx 1.9 \times 10^{-3}$, and $c_0 A \ge 1$ already needs $A$ of about $533$. % NUM:B-18 Q-8
+A smaller $A$ makes that side harder, so the net effect on effectivity is unclear. Status: a conditional remark.
+\end{remark}
+
+\subsection{\texorpdfstring{The margin $\xi$}{The margin xi}}
+
+The manuscript fixes $\xi = \delta/1000$. With $\xi = c\delta$, the constraints that the written argument places on $\xi$ are the following. % NUM:B-25
+
+\begin{enumerate}
+\item The excess before rounding. The analytic condition is $a\xi < 7\delta$, with $a = \tfrac12 - \delta$ \cite[proof of Lemma 3.5]{OAI}, which allows $\xi$ up to about $14\delta$. % NUM:B-23
+\item The randomised rounding. It costs nothing in the exponent: Hoeffding's inequality applies to the individual primes (Section~\ref{sec:rounding}), and the only condition it places on $\xi$ is $a\xi < 6\delta$ \cite[\S 3.4]{OAI}, so Section 3 of \cite{OAI} as a whole allows $\xi$ up to about $12\delta$. % NUM:B-23 B-25
+\item The size bound $m (\log q)/d + o(\log m)$ on the outputs. The $o(\log m)$ must be below $m^{\xi}$; this holds for any $\xi > 0$ in the limit, though it sets a threshold.
+\item The comparison $m^{2+50\xi} = o(X)$ of \cite[\S 5.4]{OAI}, that is $(2 + 50\xi)(\tfrac12 - \delta) < 1$, which holds exactly when $c < 1/(12.5(1 - 2\delta))$. % NUM:B-21 B-25
+\item The archimedean expense $n m^{2+60\xi} = o(nX)$ of \cite[Lemma 12.1]{OAI}, that is $(2 + 60\xi)(\tfrac12 - \delta) < 1$, which holds exactly when $c < 1/(15(1 - 2\delta))$. % NUM:B-21 Q-4
+\end{enumerate}
+
+The last is the binding constraint of the written argument; every other constraint is weaker. With $\xi = c\delta$ it holds for every $\delta$ in $(0, 10^{-3})$ exactly when $c \le 1/15$; at $c = 1/15$ its left side is $1 - 4\delta^2$. No step of the argument uses the value $\delta/1000$ numerically, and it lies a factor of about $67$ below $\delta/15$. So the margin can be raised to $\xi = \delta/15$, in particular to $\delta/20$, by changing one constant, while $\xi = \delta/10$ violates the binding constraint for every admissible $\delta$. % NUM:Q-4
+On the heuristic \eqref{eq:thr}, with $q = 1009$, $d = 1$ and $\delta$ close to $10^{-3}$, the comparison first holds at $\log m \approx 1.165 \times 10^5$, that is $\log_{10} X_0 \approx 1.01 \times 10^5$, for $\xi = \delta/15$, and at $\log_{10} X_0 \approx 1.38 \times 10^5$ for $\xi = \delta/20$, against $\log_{10} X_0 \approx 8.70 \times 10^6$ for $\xi = \delta/1000$. % NUM:Q-1 Q-2 Q-3
+Raising the margin from $\delta/1000$ to $\delta/15$ thus lowers the heuristic threshold from about $10^{8.7 \times 10^6}$ to about $10^{1.0 \times 10^5}$; these remain lower bounds for a heuristic threshold, not the threshold. Whether the budget (5.3) of \cite{OAI} and the archimedean expense of its Lemma 12.1 can be lowered together, admitting a larger margin, is Open Problem~\ref{op:margin}. Status: the constraints are checked here. % NUM:Q-1 Q-2
+
+\subsection{\texorpdfstring{The auxiliary prime $q$}{The auxiliary prime q}}
+
+The heuristic threshold grows with $\log q$, but only through the logarithm of $A \log q$ in \eqref{eq:thr}. The manuscript requires $q$ to split completely in $K$ with a principal prime above it and to be sufficiently large for Theorem 5.6, whose constant $c_0 = \Delta \log q/100$ grows with $q$; the threshold for $q$ is never fixed, the proof of \cite[Theorem 20.1]{OAI} works under $q \ge 1000$, and its explicit uses need only $q > 128$. So $q = 1009$ is our reference value, $q = 5$ need not be admissible, and a small $q$ also weakens the lower bound. Step 2 alone does not force a large $q$. Status: a remark. % NUM:Q-5 B-25
+
+\subsection{\texorpdfstring{The window constant $\kappa$}{The window constant kappa}}
+
+Proposition~\ref{prop:window} and the example of Section~\ref{sec:examples} show that a pure Gaussian window of variance $\kappa \log X$ needs approximately $\kappa < (2\beta - 1)/\gamma^2$ to keep the pair at $\beta \pm i\gamma$ above the scale $X^{-1/2}$, and that the next zero is suppressed only by $X^{-(\gamma'^2 - \gamma^2)\kappa/2}$. The manuscript's condition, from $f_{\rho}(1) > -\tfrac12 + 9\delta$, is $c < (2\beta - 1 - 18\delta)/(\gamma^2 - (1-\beta)^2)$ for its variance $c\log X$, of which $\kappa < (2\beta-1)/\gamma^2$ is the approximation as $\delta \to 0$ with $(1-\beta)^2$ neglected against $\gamma^2$. In the manuscript the Gaussian has variance $c\log X$ with $c$ below $\xi^2 a^2/54$, a condition that controls truncation and is far stronger than the height condition; the competing zeros are then handled by choosing $c$ to avoid ties. % NUM:B-25
+Whether a window of Beurling or Selberg type would shorten this step we do not know; note that the transform is evaluated off the imaginary axis, so band limitation does not by itself isolate one zero, and the manuscript also needs a nonnegative window, compactly supported on the logarithmic scale, whose translates sum to one. Status: a proposal.
+
+\subsection{Strengthening what is formalised}
+
+The Lean development weakens both quantitative bounds, the upper bound to bounded and the lower bound to unbounded \cite{Eto}, which suffices for the contradiction. Effectivity needs the rates in Lemma 3.3 and Theorems 5.5 and 5.6 of \cite{OAI}, since the threshold at which the two bounds cross depends on them; the converse direction of Theorem 3.1 is not used in the proof of the main theorem. Proposition~\ref{prop:converse} gives an explicit form of that converse direction for windows made of boundedly many intervals, and Proposition~\ref{prop:window} is a step towards the forward direction. Status: the two propositions are proved here; stating the rates of Lemma 3.3 and Theorems 5.5 and 5.6 with explicit constants is the step that would make Open Problem~\ref{op:effective} a computation.
+
+\subsection{An explicit functional}
+
+The geometric tensor functional $H$ over $\overline{\Q}$ is obtained in \cite[Theorem 4.2]{OAI} by restriction and compactness from a functional over a totally imaginary field supplied by \cite{ACH}. Section~\ref{sec:explicit} gives an explicit spectral point on three points (Theorem~\ref{thm:three}) and the obstruction beyond (Proposition~\ref{prop:four}). Since the tensors of the lower bound construction of \cite{OAI} carry legs at many points of the plane (the vertices of the holding polytopes and the points of the residue copies, their number per output bounded only by $\exp((\log m)^{C})$ for a fixed $C$ \cite[\S 5.1]{OAI}), the three point case does not by itself make the proof constructive. Open Problem~\ref{prob:cut} proposes a candidate for four or more points. Status: proved for three points; for four or more points, open.
+
+\subsection{\texorpdfstring{The exponent $\delta$}{The exponent delta}}
+
+The parameter $\delta$ is internal to the proof by contradiction: any $\delta$ below $10^{-3}$ and below $(\beta - \tfrac12)/10$ serves, and the proof needs only one such $\delta$. % NUM:B-25
+The constraint $m^2 = o(X)$, more precisely $m^{2+O(\xi)} = o(X)$, appears twice: as a deterministic budget in the height estimate (5.3) of \cite{OAI}, and, up to logarithms, as the condition that the exponent $X/(m^2 \log^5 m)$ of the Hoeffding bound in the randomised rounding diverge (Section~\ref{sec:rounding}). Only the second is a Gaussian rate. Whether the $O(\xi)$ in the first can be lowered is Open Problem~\ref{op:margin}, and whether the criterion itself needs $\delta > 0$ is Open Problem~\ref{op:quad}; in Cram\'er's model it does (Proposition~\ref{prop:cramer}). Once the extended Riemann hypothesis is proved, the error term at the central limit scale follows classically, and the manuscript's Appendix A states it. % NUM:B-25
+
+\subsection{Beyond Dedekind zeta}
+
+The method covers Dedekind zeta functions, finite order Hecke characters, and Artin $L$ functions through the Galois closure; it does not exclude poles on the critical line and does not prove Artin's holomorphy conjecture \cite[\S 1]{OAI}. General automorphic $L$ functions are not covered, because the prime count the proof manipulates is a count of primes in Frobenius classes weighted by $d_p \log p$, and the Frobenius at $p$ is what the congruence $z^p \equiv z$ provides. Extending the method would require a tensor analogue of the Hecke eigenvalue at $p$ in place of the Frobenius class, which is a different congruence. Step 1 also uses the Frobenius weights: the sign choice uses the class sum, and the rounding uses nonnegative weights $F_C$ \cite[\S 3]{OAI}. Status: no proposal for the tensor side.
+
+\subsection{Quantitative consequences}
+
+The manuscript's Appendix A gives, from its main theorem, a square root bound for smooth counts in a Frobenius class in short intervals. Proposition~\ref{prop:md} says that the method operates at the scale $X^{-1/2+\delta}$. Proposition~\ref{prop:converse} gives an explicit pointwise form of the converse bound for windows made of boundedly many intervals. Status: done in the manuscript for smooth counts; done here for such windows. % NUM:B-25
+
+\subsection{Summary of proposed improvements}
+
+\begin{center}
+\small
+\begin{tabular}{p{2.9cm}p{4.4cm}p{3.6cm}p{3.2cm}}
+\toprule
+improvement & what it rests on & effect & status \\
+\midrule
+$A = \lfloor\log\log m\rfloor$ & Theorem 5.6 for every divergent $A$ & unclear, since $c_0 A$ must beat the error terms & conditional, Remark~\ref{prop:A} \\
+$\xi = \delta/15$ & the binding constraint of \cite[Lemma 12.1]{OAI}; one constant changed & $\log_{10} X_0 \approx 1.01 \times 10^5$ on the heuristic at $\delta$ close to $10^{-3}$, $q = 1009$, $d = 1$ & constraints checked \\ % NUM:Q-2 Q-5
+small $q$ & $q$ admissible for Theorem 5.6 & small on the heuristic, opposed by $c_0$ & remark \\
+better window & nonnegative, compactly supported, translates summing to one & unclear & proposal \\
+explicit rates & rates of Lemma 3.3 and Theorems 5.5, 5.6 & threshold computable & open \\
+explicit $H$ & Section~\ref{sec:explicit} & constructive on three points only & proved for 3 points; open for 4 or more \\
+larger margin & budget (5.3) and Lemma 12.1 & lower heuristic threshold & Open Problem~\ref{op:margin} \\
+automorphic $L$ & Hecke eigenvalue congruence & scope & no proposal \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The Proof in Four Steps}\label{sec:proof}
+
+We were asked whether the reading of this paper can be used to write a proof of the Riemann hypothesis. It can be used to write the proof, in the sense that follows, and the exercise is worth doing because it isolates which statements carry arithmetic and which are bookkeeping. It cannot be used to write another proof: three of the four steps rest on results of \cite{OAI} that we take as given, and we have no replacement for them from the Thorin or de Finetti side.
+
+Throughout, $K$ is a number field, which we may take Galois over $\Q$ \cite[Proposition 3.4]{OAI}, $d = [K:\Q]$, $q$ a fixed rational prime that splits completely in $K$ with a principal prime above it and is large enough for \cite[Theorem 5.6]{OAI}, $X \to \infty$, $m = q^u \asymp X^{1/2-\delta}$ for a fixed $\delta$ with $0 < \delta < 10^{-3}$ chosen in Step 1, $\xi = \delta/1000$, and $A = \lfloor \sqrt{\log m} \rfloor$. % NUM:B-25
+
+\begin{theorem}[Extended Riemann hypothesis for $\zeta_K$, {\cite[Theorem 1.1]{OAI}}]\label{thm:erh}
+Every zero of $\zeta_K$ in the strip $0 < \operatorname{Re} s < 1$ has real part $\tfrac12$.
+\end{theorem}
+
+\begin{proof}
+Suppose not. We proceed in four steps.
+
+\emph{Step 1 (analytic: a zero gives a persistent excess).} By the functional equation there is a zero $\rho = \beta + i\gamma$ with $\tfrac12 < \beta < 1$; choose $\delta$ with $0 < \delta < 10^{-3}$ and $10\delta < \beta - \tfrac12$, as \cite[\S 3.3]{OAI} does. Let $S_C(X,s;E)$ be the weighted count of Proposition~\ref{prop:md}, the left side of (3.4) of \cite{OAI}, in which each unramified prime $p$ with $sp/X \in E$ carries the weight $d_p \log p\, F_C(\mathrm{Frob}_p)$. Lemma 3.3 of \cite{OAI}, which is the smoothed explicit formula followed by randomised rounding, produces a class $C$, a set $E$ in $[m^{-\xi}, m^{\xi}]$, a union of at most $m^B$ intervals with logarithmic measure at least $\log q - m^{-3}$, and a band of dilations containing an interval $I$ of fixed logarithmic length, such that for all sufficiently large $X$ % NUM:B-25
+\begin{equation}\label{eq:step1}
+\inf_{s \in I} S_C(X, s; E) \;\ge\; \frac{\log q}{d} + m^{-1+\xi} . % NUM:B-25
+\end{equation}
+By \cite[Theorem 3.1]{OAI} such an excess is equivalent to the existence of the zero; by Proposition~\ref{prop:md} it exceeds the scale $X^{-1/2} m^{\xi}$ of the bound under the hypothesis by the factor $X^{\delta}$. This step uses no tensors. % NUM:B-25
+
+\emph{Step 2 (amplification: multiplicity).} This step is a heuristic reading of \cite[\S 5.4]{OAI}, not a separate step of the manuscript. Multiply \eqref{eq:step1} by $m$:
+\[
+m S_C(X, s; E) \;\ge\; m \frac{\log q}{d} + m^{\xi} \;>\; (m + A) \frac{\log q}{d} % NUM:B-25
+\]
+for all large $X$, since $A (\log q)/d \le \sqrt{\log m}\, \log q = o(m^{\xi})$. The right side is the height bound for $m + A$ digits in base $q$. The multiplicity $m$ is realised arithmetically by the Frobenius at $q$: for a digit $b$, $b^m \equiv b \pmod q$, since $m$ is a power of $q$. This step is Chebyshev's \eqref{eq:mertens} with multiplicity $m$, and the constraints of Section~\ref{sec:md} are what allow $m \asymp X^{1/2-\delta}$: the gain $m^{\xi}$ diverges, the digits cost $o(m^{\xi})$, and $n m^{2+60\xi} = o(nX)$ keeps the archimedean expense of the height estimate within budget. % NUM:B-25
+
+\emph{Step 3 (upper bound).} Let $H$ be a geometric tensor functional as in \cite[Theorem 4.2]{OAI}, $J$ the functional associated with it at the place $(\alpha)$ above $q$ \cite[Lemma 4.3]{OAI}, and $e(T)$ the excess per output \eqref{eq:excess}. Theorem 5.5 of \cite{OAI} states: for regular data satisfying (3.4) of \cite{OAI} on the band, every admissible family of placed tensors has $\limsup_X e(T) \le 0$. In the language of this paper, and as a reading, the product formula \eqref{eq:product} applied at each prime of the window, with the tags certifying a saving of $d_p \log p$ per power of each output, lowers the value by at least $k m S_C(X,s;E)$ against a size bound $k(m (\log q)/d + o(\log m))$; the difference $k m^{\xi}/2$ is a saving that the entropy $\log \binom{\ell}{k}$ of the translation matrices can pay for only if $k/\ell \le e^{1 - m^{\xi}/2}$; and the pressure argument of \cite[\S\S 7 to 11]{OAI} makes this uniform over placements and scales. We take this theorem as given. % NUM:B-25
+
+\emph{Step 4 (lower bound).} Theorem 5.6 of \cite{OAI} states: for $q$ sufficiently large there is an admissible family with $e(T) \ge c_0 A - o(A)$, where $c_0 = \Delta \log q/100$ and $\Delta = \frac12 \int_2^3 (1+t^2)^{-3/2}\, dt > 0$, constructed without any prime excess inequality. In the language of this paper, and as a reading, the extra digits are labels whose values no local map can remove. We take this theorem as given. % NUM:B-25 B-18
+
+Steps 3 and 4 concern the same $H$, $J$ and $T$, so $c_0 A - o(A) \le e(T) \le o(1)$ for all large $X$, which is impossible as $A \to \infty$. Hence no zero exists off the line.
+\end{proof}
+
+\begin{remark}[What is ours and what is not]
+Step 1 is the forward direction of Section 3 of \cite{OAI} (Lemma 3.3); the converse, restated for windows of boundedly many intervals in Proposition~\ref{prop:converse}, is proved in \cite[\S 3.5]{OAI} and is not used in the proof. Step 2 is arithmetic in one line. Steps 3 and 4 are Sections 4 and 5 and Parts II to VI of \cite{OAI}, pages 26 to 141 (Parts II to VI alone are about 105 pages), and the free energy and large deviation readings we attach to them in Sections~\ref{sec:free} to \ref{sec:ld} are descriptions of what those pages do, not proofs of what they prove. % NUM:B-24
+A proof of the Riemann hypothesis by our methods would need a Thorin or de Finetti argument for our inequality (E), or for the input $(\mathrm D_{1/2})$ from which \cite{PSshort} obtains it. Bounding the excess in \eqref{eq:step1} directly would not do: that is an upper bound for window sums, which bounds $R_d$ from below (Proposition~\ref{prop:sign}), while (E) bounds it from above. We have not found such an argument, and nothing in the tensor proof shows us how. What the tensor proof gives us is the scale and the mechanism.
+\end{remark}
+
+\begin{remark}[Where a Bayesian proof could differ]
+The one place the four steps leave room is between Steps 1 and 2. Step 1 produces a set $E$ by randomised rounding of a smooth weight, and Step 2 then treats $E$ as fixed. A proof that kept the weight would replace the tags at individual primes by a continuous density of tags, and the direct sum rule \eqref{eq:soft} would become an integral. Whether the lower bound construction of Step 4 survives this we do not know. The weight $W_0$ of the manuscript has compact support, so such a proof would not involve a Thorin measure of the window.
+\end{remark}
+
+\section{Worked Examples}\label{sec:examples}
+
+Each number in this section is stated with the formula that defines it; Appendix~\ref{app:code} describes the scripts that evaluate them.
+
+\subsection{\texorpdfstring{Chebyshev's Vandermonde at $M = 12$}{Chebyshev's Vandermonde at M = 12}}
+
+Take $y_i = i$ for $i = 0, \dots, 12$. Then $D_{12} = \binom{13}{2} = 78$, $n = \prod_{i<j}(j - i) = \prod_{j=1}^{12} j!$ has $\log n = 101.56$, and $\log n / D_{12} = 1.302 \le \log 12 = 2.485$, which is the second inequality in \eqref{eq:mertens}. % NUM:B-30,B-31,B-32,B-33
+The $p$-adic valuations of $n$ against the lower bounds $\sum_{j=1}^{12} \lfloor j/p \rfloor$ from the triangular change of basis are
+\[
+\begin{array}{lrrrrr}
+p & 2 & 3 & 5 & 7 & 11 \\
+\midrule
+v_p(n) & 56 & 26 & 11 & 6 & 2 \\ % NUM:B-34
+\sum_j \lfloor j/p \rfloor & 36 & 22 & 11 & 6 & 2 % NUM:B-35
+\end{array}
+\]
+so the bound is tight at $p = 5, 7, 11$ and loose at $p = 2, 3$, where higher powers $p^2, p^3$ also divide the differences. The left side of \eqref{eq:mertens} is $1.068$, against the Mertens sum $\sum_{p \le 12} (\log p)/p = 1.531$. % NUM:B-36,B-37
+Since $\sum_{j=1}^{12} j = 78 = D_{12}$, the deficit, $0.463$, is exactly $\frac{1}{D_{12}} \sum_p \log p \sum_{j=1}^{12} \{j/p\}$, the fractional parts that the floor function discards; it is of order $\theta(M)/M$ and so bounded, which is the $O(1)$ in Mertens's bound. % NUM:B-38
+The higher powers $p^2, p^3$ are a separate loss, between $v_p(n)$ and the floor sum. This is the multiplicity $1/p$ version of the argument. The tensor proof's version replaces $\lfloor j/p \rfloor$ by a tag worth $d_p \log p$ at each of $m$ factors, so that the left side becomes $m S_C(X,s;E)$ and the right side $(m + A) (\log q)/d$.
+
+\subsection{\texorpdfstring{Jaynes on the $W$ tensor}{Jaynes on the W tensor}}
+
+The tensor $W = e_1 \otimes e_1 \otimes e_2 + e_1 \otimes e_2 \otimes e_1 + e_2 \otimes e_1 \otimes e_1$ has support $\{(1,1,2), (1,2,1), (2,1,1)\}$. A law $P = (t, (1-t)/2, (1-t)/2)$ on the support, in this order, has marginals $((1+t)/2, (1-t)/2)$ on legs 1 and 2 and $(1-t, t)$ on the third, and the mean marginal entropy $\tfrac13 \bigl( 2 h((1-t)/2) + h(t) \bigr)$, with $h$ the binary entropy in nats as in Section~\ref{sec:dual}, is maximised at $t = 1/3$, where it equals $h(1/3) = 0.637$ nats, that is $h(1/3)/\log 2 = 0.918$ bits. % NUM:B-41,B-39,Q-12
+The objective is concave and invariant under the permutations that act on the legs and on the support points together, so a symmetric maximiser exists, and the symmetric law on this support is uniform; hence the slice contains a global maximiser. So $\zeta^{\theta}(W) = e^{h(1/3)} = 1.890$ for uniform $\theta$, the minimum over bases being attained at the standard basis \cite{Str91}; this is Strassen's value for the asymptotic subrank of $W$, strictly below its border rank $2$, so that $W$ is not asymptotically equivalent to the unit tensor of rank $2$. % NUM:B-40
+With the legs at the vertices of the unit equilateral triangle, $W(S) = 3/2$ and each $g_i = W(S) - W(S \setminus \{x_i\}) = 1/2$, so the Jaynes form $\sum_i g_i \mathcal H(P_i)$ of Section~\ref{sec:explicit} is $3/2$ times the mean marginal entropy along this slice; its maximum, at $t = 1/3$, is $\tfrac32 h(1/3) = 0.955$ nats, or $1.377$ bits (Figure~\ref{fig:effective}, right). % NUM:B-43,B-42
+
+\subsection{The direct sum rule on three summands}
+
+Three summands of value $\log 2$ each, placed on a common set $S$: the direct sum has $\softw_W(\log 2, \log 2, \log 2) = \log 2 + W \log 3$ exactly, since the arguments are equal and the Gibbs law is uniform. At $W = 1/2, 1, 3/2, 2$ this is $1.242, 1.792, 2.341, 2.890$ nats. % NUM:B-44
+The second inequality in \eqref{eq:fold} is attained, which is the equiprobable case of Proposition~\ref{prop:gibbs}; for unequal $c_j$ the value sits strictly between $\max_j c_j$ and $\max_j c_j + W \log 3$ (Figure~\ref{fig:scales}, right).
+
+\subsection{The matrix with a congruence}
+
+$T = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 + p \end{smallmatrix}\bigr)$ has rank $2$ over $\Q$, so $H(T) = \log 2 = 0.693$ with its indices one unit apart. % NUM:B-45
+Integral row and column operations give $\mathrm{diag}(1, p)$, so at the place $p$, with $\lambda = 1$ and by the direct sum rule on the summands $1$ and $p$, the functional $P$ sees one unit of divisibility and $P(T) = \log(1 + p^{-1})$, which at $p = 3$ is $0.288$. % NUM:B-46
+The gap $H - P = 0.405$ is the value lost to the congruence $T_{22} \equiv T_{21} \pmod p$, which no common divisor of the entries reveals. % NUM:B-47
+It enters the finite place side of \eqref{eq:product} at $v = p$; the archimedean size is $\log F = \log(1 + p) = 1.386$ at $p = 3$. % NUM:B-48
+
+\subsection{The Chernoff shape of the counting step}
+
+With $\ell = 1000$, the entropy $\log \binom{\ell}{k}$ against its bound $k \log(e \ell / k)$ is $6.91$ against $7.91$ at $k = 1$, $53.9$ against $56.1$ at $k = 10$, $195.7$ against $199.8$ at $k = 50$, and $321.9$ against $330.3$ at $k = 100$. % NUM:B-49
+A saving of $r$ per unit exponent forces $k / \ell \le e^{1 - r}$: at $r = 2, 5, 10$ the fractions are $0.368$, $0.018$, $1.2 \times 10^{-4}$. % NUM:B-50
+In the proof $r = m^{\xi}/2$, which diverges, so the output carries an exponentially small fraction of the degree. This is the counting step of Section~\ref{sec:ld} with numbers. % NUM:B-25
+
+\subsection{Scales, and the question of effectivity}
+
+The constraints of Section~\ref{sec:md} at sample sizes are shown in the table, with $m = X^{1/2 - \delta}$, $\xi = \delta/1000$, $A = \lfloor \sqrt{\log m} \rfloor$ and $q = 5$. These are illustrations outside the preprint's range of $\delta$, which requires $\delta < 10^{-3}$ \cite[Definition 3.2]{OAI}, and $q = 5$ is not known to be admissible; they show only the shape of the constraints. % NUM:B-25
+\[
+\begin{array}{lllllll}
+X & \delta & m & m^{\xi} & m^2 / X & A & A \log q \\
+\midrule
+10^{20} & 0.1 & 10^{8} & 1.0018 & 10^{-4} & 4 & 6.44 \\ % NUM:B-51
+10^{40} & 0.1 & 10^{16} & 1.0037 & 10^{-8} & 6 & 9.66 \\ % NUM:B-52
+10^{80} & 0.1 & 10^{32} & 1.0074 & 10^{-16} & 8 & 12.88 \\ % NUM:B-53
+10^{80} & 0.4 & 10^{8} & 1.0074 & 10^{-64} & 4 & 6.44 % NUM:B-54
+\end{array}
+\]
+The cost column behaves as the proof needs at every scale. The gain column does not: at $X = 10^{80}$ the gain is $1.007$ while the digits cost $12.9$, so the inequality $A \log q < m^{\xi}$ fails by a factor of about thirteen. % NUM:B-55
+Solving $\xi \log m = \log(\sqrt{\log m} \log q)$ gives the scale at which this inequality begins to hold, for the same illustrative $\delta$:
+\[
+\begin{array}{llll}
+\delta & 0.05 & 0.1 & 0.2 \\ % NUM:B-56
+\midrule
+\log_{10} m & 55{,}000 & 26{,}000 & 12{,}000 \\ % NUM:B-56
+\log_{10} X & 123{,}000 & 64{,}900 & 40{,}500 % NUM:B-57
+\end{array}
+\]
+Over all $\delta < \tfrac12$ the smallest such scale is about $X = 10^{38{,}000}$, near $\delta = 0.26$; in the manuscript's range of $\delta$, with $q = 1009$, $d = 1$ and $\delta$ close to $10^{-3}$, the inequality holds only beyond $\log_{10} X \approx 8.70 \times 10^6$ for $\xi = \delta/1000$ (Figure~\ref{fig:effective}, left). % NUM:B-58 Q-1
+This is not a defect in a proof by contradiction, which needs only that large $X$ work, but it shows that the argument as written is nowhere near effective, and that $\xi = \delta/1000$ is one of its most wasteful constants: raising it to $\delta/15$, which the written argument allows (Section~\ref{sec:improve}), lowers the heuristic threshold from about $10^{8.7 \times 10^6}$ to about $10^{1.0 \times 10^5}$. % NUM:Q-1 Q-2
+Open Problem~\ref{op:effective} records the question.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_effective.pdf}
+\caption{Left: the heuristic lower bound for $\log_{10} X_0$ given by the comparison \eqref{eq:thr}, against $\delta \in [10^{-6}, 10^{-3}]$, with $q = 1009$ and $d = |G| = 1$, for $\xi = \delta/1000$ (solid) and $\xi = \delta/15$ (dashed). Right: the Jaynes form $\sum_i g_i \mathcal H(P_i)$ for the $W$ tensor with its legs at the vertices of the unit equilateral triangle, along $P = (t, (1-t)/2, (1-t)/2)$; the maximum, $\tfrac32 h(1/3)$, is at $t = 1/3$, below the rank bound $\tfrac32 \log 2$ (in nats).} % NUM:Q-5 B-42 Q-10
+\label{fig:effective}
+\end{figure}
+
+\subsection{How wide the Gaussian window must be}
+
+Proposition~\ref{prop:window} gives the pair at $\beta \pm i\gamma$ the factor $(X/s)^{\beta - 1} e^{((\beta-1)^2 - \gamma^2)\sigma^2/2}$ with $\sigma^2 = \kappa \log X$. For the pair to stand above the scale $X^{-1/2}$ of the zeros on the line, the exponent $(\beta - 1) + ((\beta-1)^2 - \gamma^2)\kappa/2$ must exceed $-\tfrac12$ (the manuscript asks for $-\tfrac12 + 9\delta$), so, ignoring the small $(\beta-1)^2$ term, $\kappa < (2\beta - 1)/\gamma^2$. % NUM:B-25
+For a hypothetical zero at $\beta = 0.75$ and height $\gamma = 14.13$, used only to fix a scale, this is $\kappa < 0.0025$; at $\beta = 0.6$ it is $\kappa < 0.001$. % NUM:B-60,B-61
+The Gaussian on the logarithmic scale therefore has standard deviation $\sigma \approx 0.03 \sqrt{\log X}$ to $0.05 \sqrt{\log X}$, which at $X = 10^{80}$ is about $0.43$ to $0.68$ in $\log p$; one standard deviation is a factor $e^{\sigma}$ between $1.5$ and $2.0$ in $p$. % NUM:B-62,B-63,B-64
+Zeros at height $\gamma' > \gamma$ are suppressed relative to the pair by $e^{-(\gamma'^2 - \gamma^2)\kappa \log X / 2}$, which for $\gamma' = 21.02$ and $\kappa = 0.002$ (admissible for $\beta = 0.75$) is $X^{-0.24}$; the window isolates the lowest pair, but slowly. % NUM:B-65
+The oscillation period in $\log s$ is $2\pi/\gamma = 0.44$, so a band of logarithmic length one, our choice here, contains $2.25$ periods, and the cosine is at least one half on about a third of it. % NUM:B-66,B-67
+
+\subsection{\texorpdfstring{Proposition~\ref{prop:window} against the primes}{The Gaussian window against the primes}}
+
+We tested the main term of Proposition~\ref{prop:window} against the primes by sieving $\Lambda(n)$ to $2 \times 10^7$ and evaluating $\sum_n \Lambda(n) n^{-1} g(\log n - \log X)$ directly, with $g(u) = e^{-u^2/(2\sigma^2)}$, whose integral is $\sigma\sqrt{2\pi}$. % NUM:B-68
+\[
+\begin{array}{llll}
+X & \sigma & \text{sum} & \sigma\sqrt{2\pi} \\
+\midrule
+10^3 & 0.5 & 1.2533 & 1.2533 \\ % NUM:B-68,B-69
+10^3 & 1.0 & 2.5066 & 2.5066 \\ % NUM:B-68,B-69
+10^4 & 0.5 & 1.2533 & 1.2533 \\ % NUM:B-68,B-69
+10^4 & 1.0 & 2.5066 & 2.5066 \\ % NUM:B-68,B-69
+10^5 & 0.5 & 1.2533 & 1.2533 % NUM:B-68,B-69
+\end{array}
+\]
+The sums agree with the main term to the printed four decimals. The lowest zero pair contributes at most $2\sigma\sqrt{2\pi}\, X^{-1/2} e^{(1/4 - \gamma_1^2)\sigma^2/2} \approx 10^{-12}$ at $\sigma = 1/2$ and $X = 10^3$, and the contour remainder is of order $X^{-3/2} e^{9\sigma^2/8}$ times $\sigma\sqrt{2\pi}$, about $2 \times 10^{-4}$ at $X = 10^3$ and $\sigma = 1$, an upper bound; the observed differences are smaller. % NUM:B-70,B-71
+The check verifies the main term $\sigma\sqrt{2\pi}$, a smoothed prime number theorem at these $X$; at these $\sigma$ the window sees no zero, since $e^{-\gamma_1^2\sigma^2/2}$ is below $10^{-10}$, and the zero terms are not tested. % NUM:B-72
+To see the lowest zero at such $X$ one needs $\sigma$ of order $1/\gamma_1$ or smaller; the choice $\sigma^2 = \kappa \log X$ in Step 1 serves a different purpose, to suppress all zeros above the chosen pair by a power of $X$.
+
+\subsection{Randomised rounding at the central limit scale}
+
+With $N = 10^4$ cells of equal weight in $[0,1]$, Hoeffding bounds the probability that the average of the rounded sum deviates from that of the smooth sum by $t = 0.02$ by $2 e^{-2 N t^2} = 6.7 \times 10^{-4}$. % NUM:B-73
+At the scale the proof needs, $t = m^{-1+\xi}$ with $m = 10^8$, the same bound is useless. The manuscript's rounding works at that scale for the reason given in Section~\ref{sec:rounding}, which the bound with $N$ equal cells ignores. % NUM:B-51
+
+\section{Open Problems}\label{sec:open}
+
+\begin{problem}\label{op:effective}
+Make the proof effective. No threshold of the argument is explicit: the $o(A)$ of \cite[Theorem 5.6]{OAI} is $O((\log\log m)^{C_0})$ with $C_0$ fixed only through inequalities in other unspecified constants; the $o(1)$ of Theorem 5.5 there has no explicit rate; the threshold for the auxiliary prime $q$ is never fixed, the proof of its Theorem 20.1 working under $q \ge 1000$ and its explicit uses needing only $q > 128$; the thresholds for $X$ are ``sufficiently large''; and its Lemma 3.5 depends on the location of the zeros. Let $\rho = \beta + i\gamma$ be a hypothetical zero of $\zeta_K$ with $\beta > \tfrac12$, and let $\delta$ satisfy $0 < \delta < 10^{-3}$ and $10\delta < \beta - \tfrac12$. Give an explicit $X_0(K, q, \delta, \rho)$ such that, for every $X \ge X_0$, the conclusions of Lemma 3.3 and of Theorems 5.5 and 5.6 of \cite{OAI} hold with the inequality $c_0 A - o(A) > o(1)$ between the last two, all error terms made explicit. A first step is to make $C_0$ and the rate of Theorem 5.5 explicit. On the heuristic \eqref{eq:thr}, the lower bound is $\log_{10} X_0 \gtrsim 8.70 \times 10^6$ for $q = 1009$, $d = 1$, $\xi = \delta/1000$ and $\delta$ close to $10^{-3}$, and more for smaller $\delta$. % NUM:B-25 Q-1 Q-5
+\end{problem}
+
+\begin{problem}\label{op:cutadd}
+Is the cut entropy functional of Open Problem~\ref{prob:cut} additive under tensor products of placed tensors, and does it obey the direct sum rule \eqref{eq:soft} with $W = W(S)$?
+\end{problem}
+
+\begin{problem}\label{op:quad}
+Under the Riemann hypothesis for $\zeta_K$, fix $0 < \xi < 1/100$. Does condition (2) of \cite[Theorem 3.1]{OAI}, with this $\xi$ in place of $\delta/1000$, hold along a sequence $X \to \infty$ with $m$ of order $X^{1/2}$? A positive answer would show that the margin $\delta > 0$ is needed by the criterion itself and not only by its proof; Proposition~\ref{prop:cramer} is the answer in Cram\'er's model. % NUM:C-1
+\end{problem}
+
+\begin{problem}\label{op:margin}
+With $\xi = c\delta$, the margin of the written argument is limited by two budgets of \cite{OAI}: the budget $n m^{2+50\xi}$ of its (5.3), through the comparison $m^{2+50\xi} = o(X)$ of its Section 5.4, which is also used in the proof of its Corollary 12.3 and needs $c < 1/(12.5(1 - 2\delta))$; and the archimedean expense $n m^{2+60\xi} = o(nX)$ of its Lemma 12.1, which is binding and holds for every $\delta$ in $(0, 10^{-3})$ exactly when $c \le 1/15$. Can the argument be carried out with the budget of its (5.3) lowered to $n m^{2+12\xi}$, the bound that \cite[Lemma 14.1]{OAI} gives on the construction side, and with the archimedean expense of its Lemma 12.1 bounded at the same size? % NUM:B-21 Q-4 Q-11
+\end{problem}
+
+\begin{problem}
+Does the tensor method extend to automorphic $L$ functions on $\mathrm{GL}_n$, where the Frobenius class at $p$ must be replaced by a Hecke eigenvalue and the congruence $z^p \equiv z$ by something else?
+\end{problem}
+
+% PROVER RESULTS
+
+\section{Conclusion}
+
+Strassen's asymptotic spectrum was built to measure how fast tensor powers grow under restriction, and every universal spectral point on complex tensors known to us is a minimum over bases of a maximum entropy. The OpenAI proof puts a functional of a different kind, with the plane as its index set and the width as its temperature, against the primes, and finds that a zero off the critical line asks the primes to carry more value than the geometry allows. We have tried to say in this paper what that sentence means in probability, and the answer has three layers, each a reading. At the level of a single direct sum, the direct sum rule is a Gibbs variational principle and the spectral point is a partition function. At the level of tensor powers, the pressure is a supremum of affine functions whose slope is the exponent per copy, and the step that defeats the zero is a counting bound of Chernoff shape on how much of the degree one output can carry. At the level of the primes, the excess a zero creates is, in Cram\'er's model, a moderate deviation: the argument lives at $m \asymp X^{1/2-\delta}$, just below the fluctuation scale, where a linear gain can beat a quadratic budget inside $X$, and under the hypothesis the infimum over an interval of dilations of the excess of the counts over their mean is at most of order $X^{-1/2} m^{\xi}$. % NUM:B-25
+
+None of this changes the proof. It changes what we understand about where its difficulty sits, and it tells us two things for our own programme. One is that multiplicity over the integers can come from the Frobenius at an auxiliary prime, without theta lifts. The other is that the tensor proof does not supply the input our deduction cites: it carries no admissible data and no theta lifts, its unconditional bound is an upper bound for window sums, which bounds our remainder from below (Proposition~\ref{prop:sign}), and only its main theorem, which contains the Riemann hypothesis, gives our inequality (E). The Riemann hypothesis and the generalised Riemann hypothesis for Dirichlet $L$ functions have a proof by Alp\"oge and Claude, formally verified in Lean 4 and not refereed, and our input is taken from Alp\"oge's construction; OpenAI's preprint, released on 12 December 2026 in an edition dated 11 December, has a Lean formalisation and has not been refereed. Neither proof uses Thorin. The Thorin programme of \cite{PSbook, PSdeF} is therefore neither vindicated nor refuted by the tensor proof. Its contribution, if it is to make one, must be to effectivity and to explicitness: an explicit form of the functional $H$, which the tensor proof reaches by compactness, and explicit thresholds, none of which is given, starting from the margin $\xi = \delta/1000$, which the written argument allows to be raised to $\delta/15$. That is where we intend to work next. % NUM:Q-4
+
+\section*{Code and Data}
+
+The figures and every number printed here are produced by two scripts, \texttt{tz\_figs.py} and \texttt{tz\_numbers.py}, distributed with the source of this paper (Appendix~\ref{app:code}); the OpenAI manuscript is cited, not redistributed. Nothing in this paper depends on the Lean developments, which we did not run.
+
+\section*{Acknowledgement}
+
+The summary in Section~\ref{sec:summary} is drawn from the manuscript \cite{OAI}; the commentary \cite{Eto} was useful for its account of what is and is not formalised. Errors in the reading are ours.
+
+\appendix
+\section{The Axioms of the Geometric Tensor Functional}\label{app:axioms}
+
+For the reader's convenience we list the properties of $H$ from \cite[\S 4.2]{OAI} in the form used in this paper. A placed tensor is a tensor $T \in \bigotimes_{a} V_a$ over $\overline{\Q}$ together with a point $x_a \in \R^2$ for each leg $a$. $H$ is a function from nonzero placed tensors to $\R$ such that:
+\begin{enumerate}
+\item (Additivity) $H(T \otimes T') = H(T) + H(T')$ when the legs are disjoint.
+\item (Monotonicity) $H(\Phi T) \le H(T)$ for $\Phi$ a tensor product of linear maps, one per point of the plane, acting on the legs at that point.
+\item (Scaling) $H(T; \lambda x) = \lambda H(T; x)$ for $\lambda > 0$. Invariance under translation of the placement is a consequence of the axioms, not an axiom.
+\item (Convexity, a consequence) $x \mapsto H(T; x)$ is jointly convex in the positions of the legs.
+\item (Movement, a consequence) $|H(T; x) - H(T; y)| \le \sum_a |x_a - y_a| \log \dim V_a$.
+\item (Wires) The identity on $V \otimes V^*$ with its two legs a distance $\ell$ apart has $H = \ell \log \dim V$.
+\item (Shared labels) A label with $q$ values copied to a finite set $S$ of points has $H = W(S) \log q$, with $W(S)$ half the perimeter of the convex hull of $S$.
+\item (Direct sum) For $T_j$ in disjoint spaces placed on a common finite set $S$, $H(\bigoplus_j T_j) = \softw_{W(S)}(H(T_j))$, and for a sum of tensors in the same spaces $H(\sum_j T_j) \le \softw_{W(S)}(H(T_j))$.
+\end{enumerate}
+Over $\F_q$ the associated functional $J$ satisfies the same axioms, with $J(\overline{T}) \le H(T)$ for tensors $T$ integral at the place $(\alpha)$ above $q$, reduced there \cite[Lemma 4.3]{OAI}. At a finite place $v$ a tensor functional $P$ satisfies in addition $P(cT) = P(T) + \lambda \log |c|_v$ for scalars $c$, and the adelic comparison \eqref{eq:product}, for integral $T$, relates $H$ to the suprema $B_v$ of the admissible $P$. The manuscript obtains $H$ by restriction and compactness from \cite{ACH}; no closed form is given beyond items 6 and 7 and the values for matrix multiplication, which is the gap Section~\ref{sec:explicit} addresses on three points.
+
+
+\section{\texorpdfstring{Proof of Proposition~\ref{prop:cramer}}{Proof of the proposition on Cramer's model}}\label{app:cramer}
+
+Throughout, $p_n = \varpi/\log n$, $Y_n = (\varepsilon_n - p_n) w_n$ for $n \ge 3$, $\nu = 1 - 2a\xi$ and $\nu' = 1 + 2a\xi$, so that $0 < \nu < 1$. Since $\varpi \le 1 < \log 3$, $p_n \in (0,1)$. The $Y_n$ are independent and centred, $|Y_n| \le w_n$, $p_n w_n = \varpi(n-1)/n^2 \le \varpi/n$, and % NUM:C-2
+\begin{equation}\label{eq:cr-var}
+\operatorname{Var} Y_n = p_n(1-p_n) w_n^2 = \varpi\Bigl(1 - \frac{\varpi}{\log n}\Bigr)\Bigl(1 - \frac1n\Bigr)^2 \frac{\log n}{n^2} \le \varpi\, \frac{\log n}{n^2} .
+\end{equation}
+Since $t \mapsto (\log t)/t$ decreases on $[e, \infty)$, $w_n \le (\log u)/u$ for all integers $n \ge u \ge e$. If $E, I \subset [m^{-\xi}, m^{\xi}]$, $s \in I$ and $sn/X \in E$, then $n \in [X^{\nu}, X^{\nu'}]$, since $m^{\pm 2\xi} = X^{\pm 2a\xi}$. For real $u \ge 1$ we use the elementary sums (S1) $\sum_{n \ge u} n^{-2} \le 2/u$; (S2) if $f > 0$ decreases on $[u, \infty)$ and $u' > u$, then $|\sum_{u \le n < u'} f(n) - \int_u^{u'} f| \le f(u)$; (S3) $\sum_{u \le n \le ue^{b}} 1/n \ge b - 1/u$ for $b > 0$. We use three tools. (T1) Bernstein's inequality with Doob's maximal inequality: if $Z_1, \dots, Z_N$ are independent and centred, $|Z_i| \le M$, $V = \sum_i E Z_i^2 > 0$, $T_0 = 0$ and $T_k = Z_1 + \dots + Z_k$, then $P(\max_{k \le N} |T_k| \ge \lambda) \le 2\exp(-\lambda^2/(2(V + M\lambda/3)))$ for $\lambda > 0$; it follows from Bernstein's bound $E e^{\theta Z_i} \le \exp(\theta^2 E Z_i^2/(2(1 - \theta M/3)))$ for $0 < \theta < 3/M$, Doob's inequality for the nonnegative submartingale $e^{\theta T_k}$ and the choice $\theta = \lambda/(V + M\lambda/3)$, applied to $Z_i$ and to $-Z_i$. (T2) The theorem of Berry and Esseen: if the $Z_i$ are independent and centred with $s^2 = \sum_i E Z_i^2 > 0$ and $|Z_i| \le M$, then $\sup_x |P(\sum_i Z_i \le xs) - \Phi(x)| \le C_{\mathrm{BE}} M/s$ with an absolute constant $C_{\mathrm{BE}}$. (T3) The two lemmas of Borel and Cantelli. % NUM:C-2
+
+\emph{Proof of (ii): averaging over $s$.} Fix $X$ with $X^{\nu} \ge 3$ and admissible $E$ and $I$, and put $F = \log E$, of Lebesgue measure $|F| = |E|_{\log} \le b$, and $J = \log I$, an interval (open, closed or half open) of length $\ell$ in $[-\xi\log m, \xi\log m]$. For $v \in J$, $S(X, e^{v}; E) = \sum_n \varepsilon_n w_n 1_F(v + \log(n/X))$, a finite sum over $n \in [X^{\nu}, X^{\nu'}]$ of measurable functions of $v$. If $\inf_{s \in I} S(X,s;E) \ge \varpi b + m^{-1+\xi}$, averaging over $J$ gives % NUM:C-2
+\begin{equation}\label{eq:cr-avg}
+\varpi b + m^{-1+\xi} \le \frac1\ell \int_J S(X, e^{v}; E)\, dv = \sum_n \varepsilon_n w_n \vartheta(\log(n/X)) , \qquad \vartheta(y) = \frac1\ell \int_F 1_J(u - y)\, du .
+\end{equation}
+The kernel $\vartheta$ takes values in $[0,1]$, has $\int_{\R} \vartheta = |F| \le b$ by Tonelli's theorem, vanishes for $|y| > 2\xi\log m$, and satisfies $|\vartheta(y) - \vartheta(y')| \le 2|y - y'|/\ell$, so it is continuous. Its total variation is at most $2|F|/\ell \le 2b/\ell$: for fixed $u$, $y \mapsto 1_J(u - y)$ is the indicator of an interval, so along any partition it changes value at most twice, and integrating over $u \in F$ gives the bound. % NUM:C-2
+
+\emph{The mean.} The function $g(t) = \vartheta(\log(t/X))/t$ is continuous, nonnegative and zero outside $[X^{\nu}, X^{\nu'}]$, and the rule for the variation of a product gives $\mathrm{TV}(g; [X^{\nu}, \infty)) \le (1 + 2b/\ell) X^{-\nu}$. Since $g(n) \le \int_n^{n+1} g + \mathrm{TV}(g; [n, n+1])$, summing over $n$ and substituting $t = Xe^{y}$ gives % NUM:C-2
+\begin{equation}\label{eq:cr-mean}
+\sum_n p_n w_n \vartheta(\log(n/X)) \le \varpi \sum_n g(n) \le \varpi b + \varpi (1 + 2b/\ell) X^{-\nu} . % NUM:C-2
+\end{equation}
+
+\emph{Summation by parts.} For $j \ge 1$ put $L_j = 2^{j\nu}$, $U_j = 2^{(j+1)\nu'}$, $n_0 = \lceil L_j \rceil$, $n_1 = \lfloor U_j \rfloor$, $T_j(N) = \sum_{n_0 \le n \le N} Y_n$, with $T_j(n_0 - 1) = 0$, and $T_j^* = \max_{n_0 - 1 \le N \le n_1} |T_j(N)|$. For $X \in [2^j, 2^{j+1}]$ every $n$ with $\vartheta(\log(n/X)) \ne 0$ lies in $[n_0, n_1]$, and Abel summation, in which the sum of the increments $|\vartheta(\log(n/X)) - \vartheta(\log((n+1)/X))|$ is at most the total variation of $\vartheta$, gives % NUM:C-2
+\begin{equation}\label{eq:cr-abel}
+\Bigl| \sum_n Y_n \vartheta(\log(n/X)) \Bigr| \le (1 + 2b/\ell)\, T_j^* , % NUM:C-2
+\end{equation}
+where $T_j^*$ depends neither on $X \in [2^j, 2^{j+1}]$ nor on $E$ and $I$.
+
+\emph{A deterministic threshold.} Since $a < 1/2$ and $\xi < 1$, $\nu > a(1 - \xi)$. Choose $j_0$ such that for $X \ge 2^{j_0}$ both $X^{\nu} \ge 3$ and $\varpi(1 + 2b/\ell) X^{-\nu} \le \tfrac14 X^{-a(1-\xi)} = \tfrac14 m^{-1+\xi}$. If $j \ge j_0$, $X \in [2^j, 2^{j+1}]$ and $\mathcal A_X$ holds, then \eqref{eq:cr-avg}, \eqref{eq:cr-mean} and \eqref{eq:cr-abel} give $(1 + 2b/\ell) T_j^* \ge \tfrac34 X^{-a(1-\xi)} \ge \tfrac34 2^{-(j+1)a(1-\xi)}$. So $\bigcup_{X \in [2^j, 2^{j+1}]} \mathcal A_X$ is contained in the measurable event $\mathcal H_j = \{T_j^* \ge \lambda_j\}$, with $\lambda_j = \tfrac34 (1 + 2b/\ell)^{-1} 2^{-(j+1)a(1-\xi)} \le \tfrac34$. % NUM:C-2
+
+\emph{Bernstein and Borel and Cantelli.} Apply (T1) to $Y_{n_0}, \dots, Y_{n_1}$. Here $M \le (\log U_j)/L_j$, and by \eqref{eq:cr-var} and (S1) $V \le 2\varpi (\log U_j)/L_j$, with $V > 0$. As $\varpi \le 1$, $\lambda_j \le 1$ and $\log U_j \le 2(j+1)$, $V + M\lambda_j/3 \le 6(j+1) 2^{-j\nu}$, so % NUM:C-2
+\[
+P(\mathcal H_j) \le 2\exp\Bigl( -\frac{\lambda_j^2\, 2^{j\nu}}{12(j+1)} \Bigr) = 2\exp\Bigl( -\frac{c_B\, 2^{j(1-2a)}}{j+1} \Bigr) , \qquad c_B = \frac{3}{64} \Bigl( 1 + \frac{2b}{\ell} \Bigr)^{-2} 2^{-2a(1-\xi)} , % NUM:C-2
+\]
+since $\nu - 2a(1 - \xi) = 1 - 2a$. % NUM:C-2
+As $1 - 2a > 0$, $P(\mathcal H_j) \le 2j^{-2}$ for large $j$, so $\sum_j P(\mathcal H_j) < \infty$, and by the first lemma of Borel and Cantelli almost surely only finitely many $\mathcal H_j$ occur. On that event there is $j_* \ge j_0$ such that $\mathcal A_X$ fails for every $X \ge 2^{j_*}$. This proves (ii). % NUM:C-2
+
+\emph{Proof of (i): choice of $E$ and $I$.} Put $y = \nu \log X$. For $X$ with $X^{2a\xi} \ge e^{\max(b,\ell)}$ let $E = [m^{-\xi}, m^{-\xi} e^{b}]$ and $I = [m^{\xi} e^{-\ell}, m^{\xi}]$, both in $[m^{-\xi}, m^{\xi}]$, with $|E|_{\log} = b$ and $|I|_{\log} = \ell$. Writing $s = m^{\xi} e^{-\tau}$ with $\tau \in [0, \ell]$ and using $\log(X m^{-2\xi}) = y$, the condition $sn/X \in E$ reads $\log n \in [y + \tau, y + \tau + b]$. So $S(X,s;E) = \mu_\tau + Z_\tau$, with $Z_\tau$ the sum of the $Y_n$ over this window and, by (S1) and (S3),
+\begin{equation}\label{eq:cr-mu}
+\mu_\tau = \varpi \sum_{\log n \in [y + \tau, y + \tau + b]} \frac{n-1}{n^2} \ge \varpi b - 3\varpi e^{-y} . % NUM:C-5
+\end{equation}
+
+\emph{Blocks.} Fix an integer $N_0 \ge 1 + 18 e^{(\ell + b)/2}$, put $h = b/N_0$ and $N_1 = \lfloor (\ell + b)/h \rfloor + 1$, so that $(N_1 - 1) h \le \ell + b < N_1 h \le \ell + 2b$. For $r = 1, \dots, N_1$ let $B_r = \{n : y + (r-1)h \le \log n < y + rh\}$, $D_r = \sum_{n \in B_r} Y_n$ and $\sigma_r^2 = \operatorname{Var} D_r$, and let $D_r^*$ be the largest absolute value of a prefix sum $\sum_{n \in B_r,\, n \le N} Y_n$, the empty prefix included. Put $\mathcal G_r = \{D_r \ge \sigma_r/2\} \cap \{D_r^* \le 4\sigma_r\}$ and $\mathcal G(X) = \mathcal G_1 \cap \dots \cap \mathcal G_{N_1}$, an event that depends only on the $\varepsilon_n$ with $y \le \log n < y + N_1 h$. % NUM:C-3
+
+\emph{Window sums on $\mathcal G(X)$.} For $\tau \in [0, \ell]$ let $i = \lfloor \tau/h \rfloor + 1$. Since $b/h = N_0$ is an integer, the right end $y + \tau + b$ lies in the block $i + N_0 \le N_1$, so the window consists of the part of $B_i$ with $\log n \ge y + \tau$, the blocks $B_{i+1}, \dots, B_{i+N_0-1}$, and the part of $B_{i+N_0}$ with $\log n \le y + \tau + b$. Hence $Z_\tau = (D_i - P) + \sum_{r=i+1}^{i+N_0-1} D_r + P'$ with $P$ and $P'$ prefix sums of the blocks $i$ and $i + N_0$, and on $\mathcal G(X)$, with $\sigma_{\min}$ and $\sigma_{\max}$ the least and the largest $\sigma_r$,
+\begin{equation}\label{eq:cr-Z}
+Z_\tau \ge \tfrac12 \sigma_i - 4\sigma_i + \tfrac{N_0 - 1}{2} \sigma_{\min} - 4\sigma_{i+N_0} \ge \tfrac{N_0 - 1}{2} \sigma_{\min} - 8\sigma_{\max} \qquad \text{for every } \tau \in [0, \ell] . % NUM:C-3
+\end{equation}
+
+\emph{Block variances.} Put $\sigma_X^2 = \varpi y e^{-y}$ and $\omega_h = (1 - e^{-h})^{1/2}$. By \eqref{eq:cr-var} and (S2) with $f(t) = t^{-2}$ on $[e^{y + (r-1)h}, e^{y + rh}]$, $\sigma_r^2 = \sigma_X^2 \omega_h^2 e^{-(r-1)h} \rho_r$, where $\rho_r$ lies between $(1 - \varpi/y)(1 - e^{-y})^2 (1 - e^{-y}/\omega_h^2)$ and $(1 + N_1 h/y)(1 + e^{-y}/\omega_h^2)$; both bounds tend to $1$ as $y \to \infty$, uniformly in $r$. Fix $y_1$ such that for $y \ge y_1$ they lie in $[0.99^2, 1.01^2]$; then every block is nonempty, $\sigma_r > 0$, and, as $e^{-(r-1)h/2} \ge e^{-(\ell + b)/2}$, % NUM:C-3
+\[
+\sigma_{\max} \le 1.01\, \omega_h \sigma_X , \qquad \sigma_{\min} \ge 0.99\, \omega_h \sigma_X e^{-(\ell + b)/2} . % NUM:C-3
+\]
+Since $(N_0 - 1) e^{-(\ell + b)/2} \ge 18$, \eqref{eq:cr-Z} gives $Z_\tau \ge (9 \cdot 0.99 - 8 \cdot 1.01)\, \omega_h \sigma_X \ge \tfrac12 \omega_h \sigma_X$ on $\mathcal G(X)$ for every $\tau \in [0, \ell]$. % NUM:C-3
+
+\emph{$\mathcal G(X) \subset \mathcal A_X$, the only use of $a \ge 1/2$.} Here $\sigma_X = (\varpi \nu \log X)^{1/2} X^{-\nu/2}$ and $\nu/2 - a(1 - \xi) = 1/2 - a \le 0$, so $m^{-1+\xi}/\sigma_X = X^{1/2 - a} (\varpi \nu \log X)^{-1/2} \to 0$, and $3\varpi e^{-y}/\sigma_X \to 0$. Choose $X_1$ such that for $X \ge X_1$: $X^{2a\xi} \ge e^{\max(b,\ell)}$, $e^{y} \ge 3$, $y \ge y_2$ with $y_2 \ge y_1$ from the next step (so that, in particular, every block is nonempty), and $3\varpi e^{-y} + m^{-1+\xi} \le \tfrac12 \omega_h \sigma_X$. Then on $\mathcal G(X)$, by \eqref{eq:cr-mu}, $S(X,s;E) \ge \varpi b - 3\varpi e^{-y} + \tfrac12 \omega_h \sigma_X \ge \varpi b + m^{-1+\xi}$ for every $s \in I$, so $\mathcal G(X) \subset \mathcal A_X$. % NUM:C-5 C-3
+
+\emph{$P(\mathcal G(X)) \ge 4^{-N_1}$.} Every $n$ in the blocks has $w_n \le M_* = y e^{-y}$, and $M_*/\sigma_{\min} \le e^{(\ell + b)/2} (0.99\, \omega_h)^{-1} (y/\varpi)^{1/2} e^{-y/2} \to 0$; choose $y_2 \ge y_1$ with $M_*/\sigma_r \le \min\{3/4,\, 0.01/C_{\mathrm{BE}}\}$ for $y \ge y_2$. By (T2), $P(D_r \ge \sigma_r/2) \ge 1 - \Phi(1/2) - 0.01 > 0.29$, since $1 - \Phi(1/2) \ge \tfrac12 - 1/(2\sqrt{2\pi}) > 0.3$, as $\sqrt{2\pi} > 5/2$. By (T1) with $V = \sigma_r^2$, $M = M_* \le \tfrac34 \sigma_r$ and $\lambda = 4\sigma_r$, $P(D_r^* \ge 4\sigma_r) \le 2e^{-4} < 0.04$, as $e^{4} > 54$. Hence $P(\mathcal G_r) \ge P(D_r \ge \sigma_r/2) - P(D_r^* > 4\sigma_r) > 0.25$, and since $\mathcal G_1, \dots, \mathcal G_{N_1}$ depend on disjoint sets of the independent $\varepsilon_n$, $P(\mathcal G(X)) \ge 4^{-N_1}$. % NUM:C-4
+
+\emph{Independence along a sparse sequence.} Let $X_j = \exp(j(\ell + 2b)/\nu)$, so that $y(X_j) = j(\ell + 2b)$. Since $N_1 h \le \ell + 2b$, the events $\mathcal G(X_j)$ depend on disjoint sets of the $\varepsilon_n$ and are independent; for $X_j \ge X_1$ each has probability at least $4^{-N_1}$, so $\sum_j P(\mathcal G(X_j)) = \infty$, and by the second lemma of Borel and Cantelli almost surely infinitely many $\mathcal G(X_j)$ occur. As $\mathcal G(X_j) \subset \mathcal A_{X_j}$, almost surely $\mathcal A_X$ holds for arbitrarily large $X$. This proves (i), including $a = 1/2$, where the margin $m^{-1+\xi}$ is $(\varpi \nu \log X)^{-1/2}$ times the scale $\sigma_X$. % NUM:C-5 C-1
+
+\emph{Why blocks.} A split of each window sum into a part common to all $s \in I$ and two moving ends cannot work when $\ell > b$: an $n$ counted for every $s \in I$ needs $J + \log(n/X) \subset F$, hence $|F| \ge \ell > b$, which no admissible $E$ allows. The block argument works for all $b, \ell > 0$. The constant $4^{-N_1}$ is extremely small when $\ell + b$ is large, which is harmless for an almost sure statement. % NUM:C-1
+
+\section{Code}\label{app:code}
+
+\begin{itemize}
+\item \texttt{tz\_figs.py} produces Figure~\ref{fig:scales} (left: the exponents against $a$ with $m = X^{a}$; right: $\softw_W(c)$ for $c = (2.5, 2, 1)$) and Figure~\ref{fig:effective} (left: the heuristic lower bound for $\log_{10} X_0$ with $q = 1009$ for $\xi = \delta/1000$ and $\xi = \delta/15$; right: the Jaynes form for the $W$ tensor on the unit equilateral triangle). % NUM:Q-5
+\item \texttt{tz\_numbers.py} produces every number of Section~\ref{sec:examples}, the thresholds of Section~\ref{sec:improve} and the other computed numbers of the paper.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem{ACH} OpenAI. Adelic comparison for tensors and Hodge filtrations. OpenAI Math Release preprint dated 11 December 2026, \texttt{github.com/openai/math}. Not refereed.
+\bibitem{Alp26} L. Alp\"oge. Remark on the Riemann hypothesis. Note, \texttt{alpo.ge/remark.pdf}, 20 November 2026, with a Lean~4 formalisation developed with Claude of the Riemann hypothesis and of four statements of the generalized Riemann hypothesis for Dirichlet $L$ functions; readable and compact editions by L. Sernau, \texttt{github.com/lsernau/grh-lean}. Formally verified, not refereed.
+\bibitem{ATG} OpenAI. Arithmetic tensor geometry. OpenAI Math Release preprint dated 11 December 2026, \texttt{github.com/openai/math}. Not refereed.
+\bibitem{Bom} E. Bombieri. Counting points on curves over finite fields (d'apr\`es S. A. Stepanov). S\'eminaire Bourbaki, expos\'e 430 (1972/73), Lecture Notes in Mathematics 383, Springer, 1974, 234--241.
+\bibitem{Bon92} L. Bondesson. \emph{Generalized Gamma Convolutions and Related Classes of Distributions and Densities}. Lecture Notes in Statistics 76, Springer, 1992.
+\bibitem{Cramer36} H. Cram\'er. On the order of magnitude of the difference between consecutive prime numbers. \emph{Acta Arithmetica} 2 (1936), 23--46.
+\bibitem{CVZ} M. Christandl, P. Vrana and J. Zuiddam. Universal points in the asymptotic spectrum of tensors. \emph{Journal of the American Mathematical Society} 36 (2023), 31--79.
+\bibitem{DZ} A. Dembo and O. Zeitouni. \emph{Large Deviations Techniques and Applications}, second edition. Springer, 1998.
+\bibitem{Eto} T. Eto. Reading OpenAI's proof of the extended Riemann hypothesis: an introduction to arithmetic tensor geometry. Hexagon preprint hexagon:2612.01637v1, 13 December 2026, 38 pages; labelled by its author as primarily generated by AI.
+\bibitem{Fritz} T. Fritz. A generalization of Strassen's Positivstellensatz. \emph{Communications in Algebra} 49 (2021), 482--499.
+\bibitem{Geom} OpenAI. Euclidean geometry in the asymptotic spectrum of tensors. OpenAI Math Release preprint dated 24 November 2026, \texttt{github.com/openai/math}. Not refereed.
+\bibitem{Hoeffding63} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\bibitem{HS} E. Hewitt and L. J. Savage. Symmetric measures on Cartesian products. \emph{Transactions of the American Mathematical Society} 80 (1955), 470--501.
+\bibitem{Jay} E. T. Jaynes. Information theory and statistical mechanics. \emph{Physical Review} 106 (1957), 620--630.
+\bibitem{LO} J. C. Lagarias and A. M. Odlyzko. Effective versions of the Chebotarev density theorem. In \emph{Algebraic Number Fields}, Academic Press, 1977, 409--464.
+\bibitem{MM} OpenAI. The matrix multiplication exponent is nine fourths. OpenAI Math Release preprint dated 24 November 2026, \texttt{github.com/openai/math}. Not refereed.
+\bibitem{OAI} OpenAI. The extended Riemann hypothesis for Dedekind zeta functions. Preprint, edition dated 11 December 2026, released 12 December 2026, \texttt{https://github.com/openai/math}, commit \texttt{0a7d702}, with a Lean formalisation. Not refereed.
+\bibitem{PSbook} N. G. Polson and V. Sokolov. \emph{Computing the Riemann Hypothesis}, Volumes I to III. Manuscript, December 2026.
+% Title of PSdeF taken from the base text (version 3); not found in the book's bibliography, so the exact title should be checked against the Zenodo record.
+\bibitem{PSdeF} N. G. Polson and V. Sokolov. A de Finetti pathway towards the Riemann hypothesis. Version 3, Zenodo, 2026, doi:10.5281/zenodo.25326501.
+\bibitem{PSshort} N. G. Polson and V. Sokolov. A proof of the Riemann hypothesis. Version 100, Zenodo, 2026, doi:10.5281/zenodo.25321344. Not refereed.
+\bibitem{Rubinstein26erh} M. O. Rubinstein. OpenAI ERH Lean check. Web page, \texttt{https://mrubinst.github.io/openai-erh-lean-check/}, 12 December 2026.
+\bibitem{SDW} K. Sakabe, M. L. Do\u{g}an and M. Walter. Strassen's support functionals coincide with the quantum functionals. arXiv:2601.21553, version 2 of 2 October 2026; accepted to FOCS 2026.
+\bibitem{Str88} V. Strassen. The asymptotic spectrum of tensors. \emph{Journal f\"ur die reine und angewandte Mathematik} 384 (1988), 102--152.
+\bibitem{Str91} V. Strassen. Degeneration and complexity of bilinear maps: some asymptotic spectra. \emph{Journal f\"ur die reine und angewandte Mathematik} 413 (1991), 127--180.
+\bibitem{Sutherland26erh} A. V. Sutherland. The extended Riemann hypothesis: verification status. Web page, \texttt{https://math.mit.edu/\textasciitilde{}drew/erh/}, 12 December 2026, checks rerun 24 December 2026.
+\bibitem{Tho77} O. Thorin. On the infinite divisibility of the lognormal distribution. \emph{Scandinavian Actuarial Journal} (1977), 121--148.
+\end{thebibliography}
+
+\end{document}
