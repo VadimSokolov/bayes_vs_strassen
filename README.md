@@ -2,6 +2,9 @@
 
 Nicholas G. Polson (Booth School of Business, University of Chicago) and Vadim Sokolov (George Mason University). December 2026, version 1.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25659277.svg)](https://doi.org/10.5281/zenodo.25659277)
+
+Archived on Zenodo: https://doi.org/10.5281/zenodo.25659277
 
 
 ## Abstract
