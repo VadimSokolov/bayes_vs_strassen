@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite it as below."
+message: "If you use this work, please cite the paper as below."
 title: "Bayesian versus Strassen and the Riemann Hypothesis"
-type: article
+type: software
 authors:
   - family-names: Polson
     given-names: "Nicholas G."
@@ -10,10 +10,17 @@ authors:
     given-names: Vadim
     affiliation: "George Mason University"
     orcid: "https://orcid.org/0000-0002-6618-2965"
-version: "1"
-date-released: "2026-12-25"
+version: "2"
+date-released: "2026-12-27"
 license: CC-BY-4.0
-doi: "10.5281/zenodo.25659277"
+doi: "10.5281/zenodo.25659276"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25659276"
+    description: "Zenodo concept DOI, resolving to the latest version"
+  - type: doi
+    value: "10.5281/zenodo.25659277"
+    description: "Version 1 of 25 December 2026, the previous version"
 repository-code: "https://github.com/VadimSokolov/bayes_vs_strassen"
 keywords:
   - "Riemann Hypothesis"
@@ -23,3 +30,19 @@ keywords:
   - "Gibbs variational principle"
   - "moderate deviations"
   - "Cramér model"
+preferred-citation:
+  type: article
+  title: "Bayesian versus Strassen and the Riemann Hypothesis"
+  authors:
+    - family-names: Polson
+      given-names: "Nicholas G."
+      affiliation: "Booth School of Business, University of Chicago"
+    - family-names: Sokolov
+      given-names: Vadim
+      affiliation: "George Mason University"
+      orcid: "https://orcid.org/0000-0002-6618-2965"
+  year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25659276"
+  url: "https://doi.org/10.5281/zenodo.25659276"
+  notes: "Preprint, version 2 (27 December 2026). Not peer reviewed."
